@@ -369,4 +369,4 @@ For questions, concerns or requests regarding personal information and privacy:
 
 ---
 
-© [YEAR] Filip Ondrek / Whitie Games. All rights reserved.
+© [2026] Filip Ondrek / Whitie Games. All rights reserved.
