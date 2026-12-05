@@ -1,3 +1,8 @@
+<p align="center">
+  <img src="main_capsule_1232x706.png" alt="Project Banner" width="100%">
+</p>
+
+
 # Deathless Lands — Legal Documents
 
 Official legal documents for Deathless Lands, an online co-operative RPG developed by Filip Ondrek under the name Whitie Games.
