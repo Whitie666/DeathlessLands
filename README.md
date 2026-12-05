@@ -44,4 +44,4 @@ They may be updated when Game functionality, data processing or applicable legal
 
 ---
 
-© [2026] Filip Ondrek / Whitie Games.
+© [2026] Filip Ondrek / WhitieGames.
