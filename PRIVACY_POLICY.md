@@ -29,7 +29,7 @@ The individual responsible for the processing of personal information associated
 
 Country of operation: Slovakia.
 
-Privacy contact: Finol258@gmail.com
+Privacy contact: WhitieGamesLegal@gmail.com
 
 Whitie Games is the operating name used by the individual developer and is not represented as a separate legal entity.
 
@@ -291,7 +291,7 @@ https://dataprotection.gov.sk/
 
 You may also contact us directly:
 
-**Email:** Finol258@gmail.com
+**Email:** WhitieGamesLegal@gmail.com
 
 We aim to respond to valid privacy requests within the time limits required by applicable data-protection law.
 
@@ -319,7 +319,7 @@ The age requirements of the relevant distribution platform and applicable local 
 
 If you are a parent or legal guardian and believe that a child has provided personal information to us in a manner that is not permitted by law, please contact:
 
-Finol258@gmail.com
+WhitieGamesLegal@gmail.com
 
 We will review the request and take appropriate action where required.
 
