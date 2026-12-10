@@ -2,6 +2,7 @@
 //   DL.Arena.Weapon <Main> [Off]   equip weapon types on every hero (server). Names: Sword Axe Mace Dagger Shield
 //                                  Greatsword GreatHammer Polearm BattleStaff Bow (Longbow) MagicStaff
 //   DL.Arena.Dummies [Count=5] [Rank=Normal|Elite|Boss] [Level=1]   spawn enemies in a ring around the first hero
+#include "GameFramework/Character.h"
 #include "CoreMinimal.h"
 #include "HAL/IConsoleManager.h"
 #include "Engine/World.h"
@@ -69,6 +70,44 @@ namespace DLArena
 			for (TActorIterator<ADLHeroCharacter> It(World); It; ++It)
 			{
 				It->DebugEquipArmor(Seed, Rarity, bClear);
+			}
+		}));
+
+	// rebuild armour (10 Dec): try a library pack's skinned piece on the hero (leader pose), to check skeleton fit.
+	static FAutoConsoleCommandWithWorldAndArgs TryShellCmd(TEXT("DL.Arena.TryShell"),
+		TEXT("DL.Arena.TryShell <SkeletalMeshPath>|Clear: wear a skinned mesh on every hero via leader pose; logs bones it lacks."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* InWorld)
+		{
+			if (Args.Num() < 1 || !InWorld) { return; }
+			for (TActorIterator<ACharacter> It(InWorld); It; ++It)
+			{
+				USkeletalMeshComponent* Body = It->GetMesh();
+				if (!Body || !It->IsA(ADLHeroCharacter::StaticClass())) { continue; }
+				TArray<USceneComponent*> Kids;
+				Body->GetChildrenComponents(false, Kids);
+				for (USceneComponent* K : Kids)
+				{
+					if (K && K->GetName().StartsWith(TEXT("DLTryShell"))) { K->DestroyComponent(); }
+				}
+				if (Args[0].Equals(TEXT("Clear"), ESearchCase::IgnoreCase)) { continue; }
+				for (const FString& Path : Args)
+				{
+				USkeletalMesh* Mesh = LoadObject<USkeletalMesh>(nullptr, *Path);
+				if (!Mesh) { UE_LOG(LogTemp, Warning, TEXT("DLTEST TryShell: cannot load %s"), *Path); continue; }
+				USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(*It, MakeUniqueObjectName(*It, USkeletalMeshComponent::StaticClass(), TEXT("DLTryShell")));
+				C->SetupAttachment(Body);
+				C->RegisterComponent();
+				C->SetSkeletalMeshAsset(Mesh);
+				C->SetLeaderPoseComponent(Body);
+				C->bUseBoundsFromLeaderPoseComponent = true;
+				int32 Missing = 0;
+				const FReferenceSkeleton& R = Mesh->GetRefSkeleton();
+				for (int32 i = 0; i < R.GetNum(); ++i)
+				{
+					if (Body->GetBoneIndex(R.GetBoneName(i)) == INDEX_NONE) { ++Missing; }
+				}
+				UE_LOG(LogTemp, Log, TEXT("DLTEST TryShell %s bones=%d missingOnBody=%d"), *Mesh->GetName(), R.GetNum(), Missing);
+				}
 			}
 		}));
 
