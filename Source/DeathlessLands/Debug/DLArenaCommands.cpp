@@ -1,0 +1,276 @@
+// Rebuild M1: console commands for the gray-box arena (/Game/Maps/L_Arena).
+//   DL.Arena.Weapon <Main> [Off]   equip weapon types on every hero (server). Names: Sword Axe Mace Dagger Shield
+//                                  Greatsword GreatHammer Polearm BattleStaff Bow (Longbow) MagicStaff
+//   DL.Arena.Dummies [Count=5] [Rank=Normal|Elite|Boss] [Level=1]   spawn enemies in a ring around the first hero
+#include "CoreMinimal.h"
+#include "HAL/IConsoleManager.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "TimerManager.h"
+#include "Characters/DLHeroCharacter.h"
+#include "Characters/DLEnemyCharacter.h"
+#include "Core/DLTypes.h"
+
+namespace DLArena
+{
+	static EDLWeaponType ParseWeapon(const FString& In)
+	{
+		if (In.Equals(TEXT("Bow"), ESearchCase::IgnoreCase)) { return EDLWeaponType::Longbow; }
+		const UEnum* Enum = StaticEnum<EDLWeaponType>();
+		const int64 V = Enum ? Enum->GetValueByNameString(In, EGetByNameFlags::None) : INDEX_NONE;
+		return V == INDEX_NONE ? EDLWeaponType::None : (EDLWeaponType)V;
+	}
+
+	static UWorld* ServerWorld(UWorld* InWorld)
+	{
+		// Prefer a running game world with authority (PIE server, standalone game); the editor world never counts.
+		for (const FWorldContext& C : GEngine->GetWorldContexts())
+		{
+			UWorld* W = C.World();
+			if (W && W->IsGameWorld() && W->GetNetMode() != NM_Client) { return W; }
+		}
+		return (InWorld && InWorld->IsGameWorld() && InWorld->GetNetMode() != NM_Client) ? InWorld : nullptr;
+	}
+
+	static FAutoConsoleCommandWithWorldAndArgs WeaponCmd(TEXT("DL.Arena.Weapon"),
+		TEXT("DL.Arena.Weapon <Main> [Off]: equip these weapon types on every hero (arena testing)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* InWorld)
+		{
+			UWorld* World = ServerWorld(InWorld);
+			if (!World || Args.Num() < 1) { return; }
+			const EDLWeaponType Main = ParseWeapon(Args[0]);
+			const EDLWeaponType Off = Args.Num() > 1 ? ParseWeapon(Args[1]) : EDLWeaponType::None;
+			for (TActorIterator<ADLHeroCharacter> It(World); It; ++It)
+			{
+				It->DebugEquipWeapons(Main, Off);
+			}
+		}));
+
+	static FAutoConsoleCommandWithWorldAndArgs DummiesCmd(TEXT("DL.Arena.Dummies"),
+		TEXT("DL.Arena.Dummies [Count=5] [Rank=Normal] [Level=1]: spawn enemies in a ring 8 m around the first hero."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* InWorld)
+		{
+			UWorld* World = ServerWorld(InWorld);
+			if (!World) { return; }
+			const int32 Count = Args.Num() > 0 ? FMath::Clamp(FCString::Atoi(*Args[0]), 1, 30) : 5;
+			EDLEnemyRank Rank = EDLEnemyRank::Normal;
+			if (Args.Num() > 1)
+			{
+				if (Args[1].Equals(TEXT("Elite"), ESearchCase::IgnoreCase)) { Rank = EDLEnemyRank::Elite; }
+				else if (Args[1].Equals(TEXT("Boss"), ESearchCase::IgnoreCase)) { Rank = EDLEnemyRank::Boss; }
+			}
+			const int32 Level = Args.Num() > 2 ? FMath::Max(1, FCString::Atoi(*Args[2])) : 1;
+			TActorIterator<ADLHeroCharacter> It(World);
+			if (!It) { return; }
+			const FVector Center = It->GetActorLocation();
+			for (int32 i = 0; i < Count; ++i)
+			{
+				const float Angle = 2.f * PI * i / Count;
+				const FVector At = Center + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.f) * 800.f + FVector(0.f, 0.f, 50.f);
+				const FTransform T(((Center - At).GetSafeNormal2D()).Rotation(), At);
+				if (ADLEnemyCharacter* E = World->SpawnActorDeferred<ADLEnemyCharacter>(ADLEnemyCharacter::StaticClass(), T, nullptr, nullptr,
+					ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn))
+				{
+					E->InitEnemy(Rank, Level);
+					E->FinishSpawning(T);
+				}
+			}
+		}));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Combat test hooks (10 Dec, "test everything"). Every result line starts with "DLTEST" so a driver can grep the log.
+//   DL.Arena.Freeze [0|1]               freeze (1, default) or unfreeze every enemy (AI and animation stop)
+//   DL.Arena.Heal                       every hero back to full health
+//   DL.Arena.TestHit <Hero> <Amount>    nearest enemy steps in front of hero N and hits it once for Amount
+//   DL.Arena.Place <Hero> <Meters>      move the nearest enemy Meters in front of hero N, facing it
+//   DL.Arena.Press <Light|Heavy> <Down|Up> [PieInstance]   local player of that instance: press/release the mouse action like the real binding
+//   DL.Arena.Report                     log every hero (weapons, health, blocking, aim zoom) and the nearest enemy health
+// ---------------------------------------------------------------------------------------------------------------------
+#include "Abilities/DLAttributeSet.h"
+#include "AbilitySystemComponent.h"
+#include "Camera/CameraComponent.h"
+
+namespace DLArenaTest
+{
+	static TArray<ADLHeroCharacter*> Heroes(UWorld* World)
+	{
+		TArray<ADLHeroCharacter*> Out;
+		for (TActorIterator<ADLHeroCharacter> It(World); It; ++It) { Out.Add(*It); }
+		Out.Sort([](const ADLHeroCharacter& A, const ADLHeroCharacter& B) { return A.GetName() < B.GetName(); });
+		return Out;
+	}
+
+	// The game world of PIE instance N (0 = listen server, 1+ = clients); a packaged game uses its only game world.
+	static UWorld* PieWorld(int32 Instance)
+	{
+		UWorld* Any = nullptr;
+		for (const FWorldContext& C : GEngine->GetWorldContexts())
+		{
+			UWorld* W = C.World();
+			if (!W || !W->IsGameWorld()) { continue; }
+			if (C.WorldType == EWorldType::PIE && C.PIEInstance == Instance) { return W; }
+			if (C.WorldType == EWorldType::Game) { Any = W; }
+		}
+		return Any;
+	}
+
+	static ADLEnemyCharacter* Nearest(UWorld* World, const FVector& At)
+	{
+		ADLEnemyCharacter* Best = nullptr;
+		float BestD = TNumericLimits<float>::Max();
+		for (TActorIterator<ADLEnemyCharacter> It(World); It; ++It)
+		{
+			if (It->IsDead()) { continue; }
+			const float D = FVector::DistSquared(It->GetActorLocation(), At);
+			if (D < BestD) { BestD = D; Best = *It; }
+		}
+		return Best;
+	}
+
+	static void PlaceInFront(ADLHeroCharacter* Hero, ADLEnemyCharacter* E, float Cm)
+	{
+		const FVector Fwd = Hero->GetActorForwardVector().GetSafeNormal2D();
+		const FVector At = Hero->GetActorLocation() + Fwd * Cm;
+		E->SetActorLocationAndRotation(At, (-Fwd).Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+	}
+
+	static FAutoConsoleCommandWithWorldAndArgs FreezeCmd(TEXT("DL.Arena.Freeze"), TEXT("DL.Arena.Freeze [0|1]"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* InWorld)
+		{
+			UWorld* World = DLArena::ServerWorld(InWorld);
+			if (!World) { return; }
+			const bool bFreeze = Args.Num() == 0 || FCString::Atoi(*Args[0]) != 0;
+			int32 N = 0;
+			for (TActorIterator<ADLEnemyCharacter> It(World); It; ++It)
+			{
+				It->CustomTimeDilation = bFreeze ? 0.f : 1.f;
+				if (AController* C = It->GetController()) { C->SetActorTickEnabled(!bFreeze); }
+				++N;
+			}
+			UE_LOG(LogTemp, Log, TEXT("DLTEST Freeze=%d enemies=%d"), bFreeze ? 1 : 0, N);
+		}));
+
+	static FAutoConsoleCommandWithWorld HealCmd(TEXT("DL.Arena.Heal"), TEXT("DL.Arena.Heal"),
+		FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* InWorld)
+		{
+			UWorld* World = DLArena::ServerWorld(InWorld);
+			if (!World) { return; }
+			for (ADLHeroCharacter* H : Heroes(World))
+			{
+				if (UAbilitySystemComponent* ASC = H->GetAbilitySystemComponent())
+				{
+					ASC->SetNumericAttributeBase(UDLAttributeSet::GetHealthAttribute(), H->GetMaxHealth());
+				}
+				UE_LOG(LogTemp, Log, TEXT("DLTEST Heal %s health=%.0f/%.0f"), *H->GetName(), H->GetHealth(), H->GetMaxHealth());
+			}
+		}));
+
+	static FAutoConsoleCommandWithWorldAndArgs PlaceCmd(TEXT("DL.Arena.Place"), TEXT("DL.Arena.Place <Hero> <Meters>"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* InWorld)
+		{
+			UWorld* World = DLArena::ServerWorld(InWorld);
+			TArray<ADLHeroCharacter*> Hs = World ? Heroes(World) : TArray<ADLHeroCharacter*>();
+			const int32 I = Args.Num() > 0 ? FCString::Atoi(*Args[0]) : 0;
+			if (!Hs.IsValidIndex(I)) { return; }
+			ADLEnemyCharacter* E = Nearest(World, Hs[I]->GetActorLocation());
+			if (!E) { UE_LOG(LogTemp, Warning, TEXT("DLTEST Place: no enemy")); return; }
+			PlaceInFront(Hs[I], E, (Args.Num() > 1 ? FCString::Atof(*Args[1]) : 3.f) * 100.f);
+			UE_LOG(LogTemp, Log, TEXT("DLTEST Place %s in front of %s"), *E->GetName(), *Hs[I]->GetName());
+		}));
+
+	static FAutoConsoleCommandWithWorldAndArgs TestHitCmd(TEXT("DL.Arena.TestHit"), TEXT("DL.Arena.TestHit <Hero> <Amount>"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* InWorld)
+		{
+			UWorld* World = DLArena::ServerWorld(InWorld);
+			TArray<ADLHeroCharacter*> Hs = World ? Heroes(World) : TArray<ADLHeroCharacter*>();
+			const int32 I = Args.Num() > 0 ? FCString::Atoi(*Args[0]) : 0;
+			const float Amount = Args.Num() > 1 ? FCString::Atof(*Args[1]) : 30.f;
+			if (!Hs.IsValidIndex(I)) { return; }
+			ADLHeroCharacter* H = Hs[I];
+			ADLEnemyCharacter* E = Nearest(World, H->GetActorLocation());
+			if (!E) { UE_LOG(LogTemp, Warning, TEXT("DLTEST TestHit: no enemy")); return; }
+			PlaceInFront(H, E, 150.f);
+			const float Before = H->GetHealth();
+			const float SinceBlock = World->GetTimeSeconds() - H->BlockStartTime;
+			E->DealDamageTo(H, Amount, false);
+			UE_LOG(LogTemp, Log, TEXT("DLTEST TestHit hero=%d blocking=%d sinceBlock=%.2f amount=%.0f before=%.1f after=%.1f lost=%.1f"),
+				I, H->IsBlocking() ? 1 : 0, SinceBlock, Amount, Before, H->GetHealth(), Before - H->GetHealth());
+		}));
+
+	static FAutoConsoleCommandWithWorldAndArgs PressCmd(TEXT("DL.Arena.Press"), TEXT("DL.Arena.Press <Light|Heavy> <Down|Up>"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+		{
+			// Presses for the local player of PIE instance N (third argument, default 0), like a real key press.
+			if (Args.Num() < 2) { return; }
+			World = PieWorld(Args.Num() > 2 ? FCString::Atoi(*Args[2]) : 0);
+			if (!World) { UE_LOG(LogTemp, Warning, TEXT("DLTEST Press: no game world")); return; }
+			APlayerController* PC = World->GetFirstPlayerController();
+			ADLHeroCharacter* H = PC ? Cast<ADLHeroCharacter>(PC->GetPawn()) : nullptr;
+			if (!H) { UE_LOG(LogTemp, Warning, TEXT("DLTEST Press: no local hero")); return; }
+			const bool bHeavy = Args[0].Equals(TEXT("Heavy"), ESearchCase::IgnoreCase);
+			const bool bDown = Args[1].Equals(TEXT("Down"), ESearchCase::IgnoreCase);
+			H->DebugPress(bHeavy, bDown);
+			UE_LOG(LogTemp, Log, TEXT("DLTEST Press %s %s by %s netmode=%d"), bHeavy ? TEXT("Heavy") : TEXT("Light"), bDown ? TEXT("Down") : TEXT("Up"), *H->GetName(), (int32)World->GetNetMode());
+		}));
+
+	static FAutoConsoleCommandWithWorld ReportCmd(TEXT("DL.Arena.Report"), TEXT("DL.Arena.Report"),
+		FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld*)
+		{
+			for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+			{
+			UWorld* World = Ctx.World();
+			if (!World || !World->IsGameWorld()) { continue; }
+			const UEnum* WEnum = StaticEnum<EDLWeaponType>();
+			for (ADLHeroCharacter* H : Heroes(World))
+			{
+				const UCameraComponent* Cam = H->FindComponentByClass<UCameraComponent>();
+				ADLEnemyCharacter* E = Nearest(World, H->GetActorLocation());
+				UE_LOG(LogTemp, Log, TEXT("DLTEST Report netmode=%d %s local=%d main=%s off=%s health=%.1f/%.0f blocking=%d aim=%.2f fov=%.1f nearestEnemy=%s enemyHealth=%.1f/%.0f dist=%.0f"),
+					(int32)World->GetNetMode(), *H->GetName(), H->IsLocallyControlled() ? 1 : 0,
+					*WEnum->GetNameStringByValue((int64)H->GetSlotWeaponType(EDLEquipSlot::MainHand)),
+					*WEnum->GetNameStringByValue((int64)H->GetSlotWeaponType(EDLEquipSlot::OffHand)),
+					H->GetHealth(), H->GetMaxHealth(), H->IsBlocking() ? 1 : 0, H->GetAimBlend(), Cam ? Cam->FieldOfView : -1.f,
+					E ? *E->GetName() : TEXT("none"), E ? E->GetHealth() : 0.f, E ? E->GetMaxHealth() : 0.f,
+					E ? FVector::Dist(E->GetActorLocation(), H->GetActorLocation()) : 0.f);
+			}
+			}
+		}));
+}
+
+// DL.Arena.Seq "<cmd>; <cmd>; wait 0.2; <cmd>"   run console commands one per tick, "wait N" pauses N seconds.
+// Lets a test put two actions a few frames apart (a parry, a staff charge held for an exact time).
+namespace DLArenaSeq
+{
+	static void RunNext(TWeakObjectPtr<UWorld> WeakWorld, TArray<FString> Steps)
+	{
+		UWorld* World = WeakWorld.Get();
+		if (!World || Steps.Num() == 0) { return; }
+		const FString Step = Steps[0].TrimStartAndEnd();
+		Steps.RemoveAt(0);
+		float Delay = 0.f;
+		if (Step.StartsWith(TEXT("wait ")))
+		{
+			Delay = FMath::Max(0.f, FCString::Atof(*Step.Mid(5)));
+		}
+		else if (!Step.IsEmpty())
+		{
+			UE_LOG(LogTemp, Log, TEXT("DLTEST Seq t=%.3f %s"), World->GetTimeSeconds(), *Step);
+			GEngine->Exec(World, *Step);
+		}
+		if (Steps.Num() == 0) { return; }
+		FTimerDelegate Next = FTimerDelegate::CreateLambda([WeakWorld, Steps]() { RunNext(WeakWorld, Steps); });
+		if (Delay > 0.f) { FTimerHandle H; World->GetTimerManager().SetTimer(H, Next, Delay, false); }
+		else { World->GetTimerManager().SetTimerForNextTick(Next); }
+	}
+
+	static FAutoConsoleCommandWithWorldAndArgs SeqCmd(TEXT("DL.Arena.Seq"), TEXT("DL.Arena.Seq \"cmd; cmd; wait 0.2; cmd\""),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld*)
+		{
+			UWorld* World = DLArenaTest::PieWorld(0);
+			if (!World) { return; }
+			TArray<FString> Steps;
+			FString::Join(Args, TEXT(" ")).TrimQuotes().ParseIntoArray(Steps, TEXT(";"), true);
+			RunNext(World, Steps);
+		}));
+}

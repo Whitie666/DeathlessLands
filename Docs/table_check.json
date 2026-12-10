@@ -1,0 +1,2967 @@
+{
+ "tables": 591,
+ "bad": [
+  {
+   "t": "/Game/Data/Quests/DT_AllQuests",
+   "struct": "QuestRow",
+   "rows": 0
+  }
+ ],
+ "all": [
+  {
+   "t": "/Game/Data/Bosses/DT_BossAffixContexts",
+   "struct": "DLBossAffixContextRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Bosses/DT_BossAffixTiers",
+   "struct": "DLBossAffixTierRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Bosses/DT_BossNamePools",
+   "struct": "DLBossNamePoolRow",
+   "rows": 18
+  },
+  {
+   "t": "/Game/Data/Bosses/DT_BossPrefixes",
+   "struct": "DLBossAffixRow",
+   "rows": 34
+  },
+  {
+   "t": "/Game/Data/Bosses/DT_BossSuffixes",
+   "struct": "DLBossAffixRow",
+   "rows": 26
+  },
+  {
+   "t": "/Game/Data/Breach/DT_BreachEmergence",
+   "struct": "DLBreachEmergenceRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Breach/DT_BreachModifiers",
+   "struct": "DLBreachModifierRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Breach/DT_BreachRooms",
+   "struct": "DLBreachRoomRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Breach/DT_BreachThemes",
+   "struct": "DLBreachThemeRow",
+   "rows": 17
+  },
+  {
+   "t": "/Game/Data/Breach/DT_BreachTiers",
+   "struct": "DLBreachTierRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Breach/DT_DefenseBehaviours",
+   "struct": "DLDefenseBehaviourRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Breach/DT_RareBosses",
+   "struct": "DLRareBossRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Breach/DT_TownServices",
+   "struct": "DLTownServiceRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Core/DT_ExtremeEventRegions",
+   "struct": "DLExtremeEventRegionRow",
+   "rows": 32
+  },
+  {
+   "t": "/Game/Data/Core/DT_ServerStoryStates",
+   "struct": "DLServerStoryStateRow",
+   "rows": 25
+  },
+  {
+   "t": "/Game/Data/Core/DT_StoryWeatherOverrides",
+   "struct": "DLStoryWeatherOverrideRow",
+   "rows": 3
+  },
+  {
+   "t": "/Game/Data/Crafting/DT_CraftActions",
+   "struct": "DLCraftActionRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Crafting/DT_CraftingGlobals",
+   "struct": "DLLootGlobalRow",
+   "rows": 35
+  },
+  {
+   "t": "/Game/Data/Crafting/DT_CraftVendor",
+   "struct": "DLCraftVendorRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Crafting/DT_DefenseQuality",
+   "struct": "DLDefenseQualityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Crafting/DT_EnchantStones",
+   "struct": "DLEnchantStoneRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Crafting/DT_ForgeRecipes",
+   "struct": "DLForgeRecipeRow",
+   "rows": 5
+  },
+  {
+   "t": "/Game/Data/Crafting/DT_GemLevels",
+   "struct": "DLGemLevelRow",
+   "rows": 20
+  },
+  {
+   "t": "/Game/Data/Crafting/DT_MaterialLean",
+   "struct": "DLMaterialLeanRow",
+   "rows": 177
+  },
+  {
+   "t": "/Game/Data/Crafting/DT_SalvageYield",
+   "struct": "DLSalvageYieldRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Crafting/DT_SupportGems",
+   "struct": "DLSupportGemRow",
+   "rows": 49
+  },
+  {
+   "t": "/Game/Data/Crafting/DT_TownDefenses",
+   "struct": "DLTownDefenseRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_AllEnemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 274
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_AllNamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 72
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_BM_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_BM_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_BreachEnemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 30
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_BW_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_BW_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_EF_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 21
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_EF_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_EnemyAbilities",
+   "struct": "DLEnemyAbilityRow",
+   "rows": 363
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_EnemyAggroProfiles",
+   "struct": "DLEnemyAggroProfileRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_EnemyArchetypes",
+   "struct": "DLEnemyArchetypeRow",
+   "rows": 246
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_EnemyPrefixes",
+   "struct": "DLEnemyPrefixRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_EV_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_EV_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_FP_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 20
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_FP_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_GK_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_GK_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_GV_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 26
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_GV_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_HC_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 21
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_HC_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_IW_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_IW_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_KI_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_KI_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_MW_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 24
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_MW_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 53
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_SA_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 27
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_SA_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_SC_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 17
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_SC_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_SH_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 18
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_SH_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_SI_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_SI_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_TR_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Enemies/DT_TR_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Gear/DT_GearLooks",
+   "struct": "DLGearLookRow",
+   "rows": 162
+  },
+  {
+   "t": "/Game/Data/Gear/DT_GearPalettes",
+   "struct": "DLGearPaletteRow",
+   "rows": 39
+  },
+  {
+   "t": "/Game/Data/Gear/DT_GearSocketFit",
+   "struct": "DLGearSocketFitRow",
+   "rows": 28
+  },
+  {
+   "t": "/Game/Data/Items/DT_ArmorSets",
+   "struct": "DLArmorSetsRow",
+   "rows": 144
+  },
+  {
+   "t": "/Game/Data/Loot/DT_ItemBases",
+   "struct": "DLItemBaseRow",
+   "rows": 72
+  },
+  {
+   "t": "/Game/Data/Loot/DT_ItemStats",
+   "struct": "DLItemStatRow",
+   "rows": 60
+  },
+  {
+   "t": "/Game/Data/Loot/DT_LegendarySpells",
+   "struct": "DLLegendarySpellRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Loot/DT_LootGlobals",
+   "struct": "DLLootGlobalRow",
+   "rows": 32
+  },
+  {
+   "t": "/Game/Data/Loot/DT_LootSources",
+   "struct": "DLLootSourceRow",
+   "rows": 23
+  },
+  {
+   "t": "/Game/Data/Loot/DT_Materials_All",
+   "struct": "DLMaterialRow",
+   "rows": 180
+  },
+  {
+   "t": "/Game/Data/Loot/DT_MobFamilyLoot",
+   "struct": "DLMobFamilyLootRow",
+   "rows": 138
+  },
+  {
+   "t": "/Game/Data/Loot/DT_Rarity",
+   "struct": "DLRarityRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Loot/DT_RegionLoot",
+   "struct": "DLRegionLootRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Loot/DT_SpecialDrops",
+   "struct": "DLSpecialDropRow",
+   "rows": 68
+  },
+  {
+   "t": "/Game/Data/Quests/DT_Achievements",
+   "struct": "DLAchievementsRow",
+   "rows": 26
+  },
+  {
+   "t": "/Game/Data/Quests/DT_AllAchievements",
+   "struct": "DLAchievementRow",
+   "rows": 171
+  },
+  {
+   "t": "/Game/Data/Quests/DT_AllDialogue",
+   "struct": "DLDialogueRow",
+   "rows": 870
+  },
+  {
+   "t": "/Game/Data/Quests/DT_AllNPCs",
+   "struct": "DLQuestNPCRow",
+   "rows": 175
+  },
+  {
+   "t": "/Game/Data/Quests/DT_AllQuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 1016
+  },
+  {
+   "t": "/Game/Data/Quests/DT_AllQuests",
+   "struct": "QuestRow",
+   "rows": 0
+  },
+  {
+   "t": "/Game/Data/Quests/DT_FogCells",
+   "struct": "DLFogCellRow",
+   "rows": 512
+  },
+  {
+   "t": "/Game/Data/Quests/DT_FogRegionLegend",
+   "struct": "DLFogRegionLegendRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Quests/DT_NPCs",
+   "struct": "DLNPCsRow",
+   "rows": 24
+  },
+  {
+   "t": "/Game/Data/Quests/DT_QuestChoices",
+   "struct": "DLQuestChoiceRow",
+   "rows": 23
+  },
+  {
+   "t": "/Game/Data/Quests/DT_QuestItemSources",
+   "struct": "DLQuestItemSourceRow",
+   "rows": 58
+  },
+  {
+   "t": "/Game/Data/Quests/DT_QuestLocations",
+   "struct": "DLQuestLocationsRow",
+   "rows": 57
+  },
+  {
+   "t": "/Game/Data/Quests/DT_QuestLootTables",
+   "struct": "DLQuestLootTableRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Quests/DT_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 311
+  },
+  {
+   "t": "/Game/Data/Quests/DT_QuestPOIs",
+   "struct": "DLQuestPOIRow",
+   "rows": 919
+  },
+  {
+   "t": "/Game/Data/Quests/DT_QuestRegions",
+   "struct": "DLQuestRegionsRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Quests/DT_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 112
+  },
+  {
+   "t": "/Game/Data/Quests/DT_QuestStepSpawns",
+   "struct": "DLQuestStepSpawnRow",
+   "rows": 40
+  },
+  {
+   "t": "/Game/Data/Quests/DT_RedUltimates",
+   "struct": "DLRedUltimatesRow",
+   "rows": 20
+  },
+  {
+   "t": "/Game/Data/Quests/DT_RedUltimateUpgrades",
+   "struct": "DLRedUltimateUpgradesRow",
+   "rows": 100
+  },
+  {
+   "t": "/Game/Data/Quests/DT_Waystones",
+   "struct": "DLWaystoneRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 227
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 870
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 216
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 150
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 138
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 19
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 19
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 252
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 307
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 103
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 269
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 78
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 87
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 444
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 97
+  },
+  {
+   "t": "/Game/Data/Regions/All/DT_All_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 79
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 259
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 43
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 21
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 19
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 49
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 45
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 25
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 82
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_Wall",
+   "struct": "SA_WallRow",
+   "rows": 32
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/BM/DT_BM_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 303
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 43
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 48
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 18
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 66
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 24
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 83
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_Wall",
+   "struct": "SA_WallRow",
+   "rows": 28
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/BW/DT_BW_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 156
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 44
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 17
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 34
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 5
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 19
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 25
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 80
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_Wall",
+   "struct": "SA_WallRow",
+   "rows": 26
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/EF/DT_EF_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 186
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 42
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 56
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 3
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 17
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 25
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 83
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_Wall",
+   "struct": "SA_WallRow",
+   "rows": 32
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/EV/DT_EV_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 179
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 50
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 19
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 17
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 40
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 18
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 21
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 82
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_Wall",
+   "struct": "SA_WallRow",
+   "rows": 26
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/FP/DT_FP_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 175
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 45
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 22
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 19
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 18
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 65
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 18
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 61
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 26
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 84
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_Wall",
+   "struct": "SA_WallRow",
+   "rows": 32
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/GK/DT_GK_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 17
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 103
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 83
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 23
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 28
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 20
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 40
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 3
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 20
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 22
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 85
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_Wall",
+   "struct": "SA_WallRow",
+   "rows": 26
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/GV/DT_GV_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 17
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 270
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 53
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 18
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 25
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 22
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 37
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 25
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 29
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 84
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_Wall",
+   "struct": "SA_WallRow",
+   "rows": 32
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 5
+  },
+  {
+   "t": "/Game/Data/Regions/HC/DT_HC_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 5
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 265
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 41
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 42
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 29
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 24
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 78
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_Wall",
+   "struct": "SA_WallRow",
+   "rows": 28
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/IW/DT_IW_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 250
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 39
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 21
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 19
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 49
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 5
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 24
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 21
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 83
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_Wall",
+   "struct": "SA_WallRow",
+   "rows": 30
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/KI/DT_KI_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 17
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 194
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 62
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 22
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 24
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 19
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 32
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 20
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 22
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 81
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_Wall",
+   "struct": "SA_WallRow",
+   "rows": 29
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 5
+  },
+  {
+   "t": "/Game/Data/Regions/MW/DT_MW_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 5
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 140
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 54
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 5
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 41
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 3
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 19
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 22
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 84
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_Wall",
+   "struct": "SA_WallRow",
+   "rows": 28
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 3
+  },
+  {
+   "t": "/Game/Data/Regions/SC/DT_SC_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 151
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 51
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 17
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 37
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 18
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 22
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 82
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_Wall",
+   "struct": "SA_WallRow",
+   "rows": 28
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 3
+  },
+  {
+   "t": "/Game/Data/Regions/SH/DT_SH_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 281
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 38
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 18
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 51
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 23
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 83
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_Wall",
+   "struct": "SA_WallRow",
+   "rows": 32
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/SI/DT_SI_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 186
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 39
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 15
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 17
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 14
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 44
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 10
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 28
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 21
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 81
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_Wall",
+   "struct": "SA_WallRow",
+   "rows": 28
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Regions/TR/DT_TR_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 9
+  },
+  {
+   "t": "/Game/Data/Skills/DT_RelicSpells",
+   "struct": "DLRelicSpellsRow",
+   "rows": 50
+  },
+  {
+   "t": "/Game/Data/Skills/DT_Skills",
+   "struct": "DLSkillListRow",
+   "rows": 552
+  },
+  {
+   "t": "/Game/Data/Social/DT_AchievementCriteria",
+   "struct": "DLAchievementCriteriaRow",
+   "rows": 50
+  },
+  {
+   "t": "/Game/Data/Social/DT_Leaderboards",
+   "struct": "DLLeaderboardRow",
+   "rows": 24
+  },
+  {
+   "t": "/Game/Data/Social/DT_SocialStats",
+   "struct": "DLSocialStatRow",
+   "rows": 58
+  },
+  {
+   "t": "/Game/Data/Social/DT_Titles",
+   "struct": "DLTitleRow",
+   "rows": 77
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_AmbientLife",
+   "struct": "SA_AmbientLifeRow",
+   "rows": 20
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_BuildingLots",
+   "struct": "SA_BuildingLotsRow",
+   "rows": 554
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_Dialogue",
+   "struct": "SA_DialogueRow",
+   "rows": 149
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_Districts",
+   "struct": "SA_DistrictsRow",
+   "rows": 11
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_Enemies",
+   "struct": "SA_EnemiesRow",
+   "rows": 23
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_Landmarks",
+   "struct": "SA_LandmarksRow",
+   "rows": 27
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_Materials",
+   "struct": "SA_MaterialsRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_MobLoot",
+   "struct": "SA_MobLootRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_NamedItems",
+   "struct": "SA_NamedItemsRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_NamedMonsters",
+   "struct": "SA_NamedMonstersRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_NPCs",
+   "struct": "SA_NPCsRow",
+   "rows": 28
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_Outskirts",
+   "struct": "SA_OutskirtsRow",
+   "rows": 20
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_PCGAssets",
+   "struct": "SA_PCGAssetsRow",
+   "rows": 26
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_PCGBiomes",
+   "struct": "SA_PCGBiomesRow",
+   "rows": 7
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_PCGGenerators",
+   "struct": "SA_PCGGeneratorsRow",
+   "rows": 19
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_QuestObjectives",
+   "struct": "DLQuestObjectivesRow",
+   "rows": 40
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_Quests",
+   "struct": "DLQuestsRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_Scalability",
+   "struct": "SA_ScalabilityRow",
+   "rows": 18
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_Settlements",
+   "struct": "SA_SettlementsRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_SpawnGroups",
+   "struct": "SA_SpawnGroupsRow",
+   "rows": 20
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_Streaming",
+   "struct": "SA_StreamingRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_Streets",
+   "struct": "SA_StreetsRow",
+   "rows": 31
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_VendorStock",
+   "struct": "SA_VendorStockRow",
+   "rows": 84
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_Wall",
+   "struct": "SA_WallRow",
+   "rows": 26
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_WildlifeZones",
+   "struct": "SA_WildlifeZonesRow",
+   "rows": 17
+  },
+  {
+   "t": "/Game/Data/StartingArea/DT_SA_XPCurve",
+   "struct": "SA_XPCurveRow",
+   "rows": 12
+  },
+  {
+   "t": "/Game/Data/Townsfolk/DT_TownsfolkProfiles",
+   "struct": "DLTownsfolkProfileRow",
+   "rows": 13
+  },
+  {
+   "t": "/Game/Data/Townsfolk/DT_TownsfolkRegions",
+   "struct": "DLTownsfolkRegionRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/Townsfolk/DT_TownsfolkSpawns",
+   "struct": "DLTownsfolkSpawnRow",
+   "rows": 568
+  },
+  {
+   "t": "/Game/Data/Traversal/DT_FallBands",
+   "struct": "DLFallBandRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Traversal/DT_FallTuning",
+   "struct": "DLFallTuningRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Traversal/DT_GliderFlight",
+   "struct": "DLGliderFlightRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/Traversal/DT_GliderSkins",
+   "struct": "DLGliderSkinRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/Traversal/DT_GliderUpgrades",
+   "struct": "DLGliderUpgradeRow",
+   "rows": 3
+  },
+  {
+   "t": "/Game/Data/Traversal/DT_MountRarity",
+   "struct": "DLMountRarityRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/Traversal/DT_Mounts",
+   "struct": "DLMountDefRow",
+   "rows": 25
+  },
+  {
+   "t": "/Game/Data/Traversal/DT_PetTraits",
+   "struct": "DLPetTraitRow",
+   "rows": 5
+  },
+  {
+   "t": "/Game/Data/UI/DT_Titles",
+   "struct": "DLTitlesRow",
+   "rows": 32
+  },
+  {
+   "t": "/Game/Data/Weapons/DT_WeaponModels",
+   "struct": "DLWeaponModelRow",
+   "rows": 485
+  },
+  {
+   "t": "/Game/Data/World/DT_AggroProfiles",
+   "struct": "AggroProfilesRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/World/DT_AmbientLife",
+   "struct": "DLAmbientLifeRow",
+   "rows": 120
+  },
+  {
+   "t": "/Game/Data/World/DT_AssetPacks",
+   "struct": "AssetPacksRow",
+   "rows": 37
+  },
+  {
+   "t": "/Game/Data/World/DT_BlenderTasks",
+   "struct": "BlenderTasksRow",
+   "rows": 24
+  },
+  {
+   "t": "/Game/Data/World/DT_ClimbPOIs",
+   "struct": "ClimbPOIsRow",
+   "rows": 37
+  },
+  {
+   "t": "/Game/Data/World/DT_EliteRegionRules",
+   "struct": "EliteRegionRulesRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/World/DT_EnemySettlements",
+   "struct": "EnemySettlementsRow",
+   "rows": 63
+  },
+  {
+   "t": "/Game/Data/World/DT_ExtremeEvents",
+   "struct": "ExtremeEventsRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/World/DT_FallDamage",
+   "struct": "FallDamageRow",
+   "rows": 6
+  },
+  {
+   "t": "/Game/Data/World/DT_FallRules",
+   "struct": "FallRulesRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/World/DT_GliderTuning",
+   "struct": "GliderTuningRow",
+   "rows": 1
+  },
+  {
+   "t": "/Game/Data/World/DT_Megaforms",
+   "struct": "MegaformsRow",
+   "rows": 39
+  },
+  {
+   "t": "/Game/Data/World/DT_NamedItems",
+   "struct": "NamedItemsRow",
+   "rows": 51
+  },
+  {
+   "t": "/Game/Data/World/DT_NamedMonsters",
+   "struct": "NamedMonstersRow",
+   "rows": 51
+  },
+  {
+   "t": "/Game/Data/World/DT_NightModifiers",
+   "struct": "NightModifiersRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/World/DT_PatrolRoutes",
+   "struct": "PatrolRoutesRow",
+   "rows": 181
+  },
+  {
+   "t": "/Game/Data/World/DT_PCGBiomes",
+   "struct": "PCGBiomesRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/World/DT_QuestPlacements",
+   "struct": "QuestPlacementsRow",
+   "rows": 51
+  },
+  {
+   "t": "/Game/Data/World/DT_RaidLanes",
+   "struct": "RaidLanesRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/World/DT_Raids",
+   "struct": "RaidsRow",
+   "rows": 2
+  },
+  {
+   "t": "/Game/Data/World/DT_RegionSeasonWeather",
+   "struct": "RegionSeasonWeatherRow",
+   "rows": 64
+  },
+  {
+   "t": "/Game/Data/World/DT_RegionSky",
+   "struct": "DLRegionSkyRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/World/DT_Seasons",
+   "struct": "SeasonsRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/World/DT_TownParkour",
+   "struct": "TownParkourRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/World/DT_Updrafts",
+   "struct": "UpdraftsRow",
+   "rows": 57
+  },
+  {
+   "t": "/Game/Data/World/DT_WaterBodies",
+   "struct": "WaterBodiesRow",
+   "rows": 28
+  },
+  {
+   "t": "/Game/Data/World/DT_Waterfalls",
+   "struct": "WaterfallsRow",
+   "rows": 17
+  },
+  {
+   "t": "/Game/Data/World/DT_WaterMaterials",
+   "struct": "WaterMaterialsRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/World/DT_WaterScalability",
+   "struct": "WaterScalabilityRow",
+   "rows": 4
+  },
+  {
+   "t": "/Game/Data/World/DT_WaterSplinePoints",
+   "struct": "WaterSplinePointsRow",
+   "rows": 851
+  },
+  {
+   "t": "/Game/Data/World/DT_WaterWaves",
+   "struct": "WaterWavesRow",
+   "rows": 5
+  },
+  {
+   "t": "/Game/Data/World/DT_WeatherTypes",
+   "struct": "WeatherTypesRow",
+   "rows": 19
+  },
+  {
+   "t": "/Game/Data/World/DT_WildlifeZones",
+   "struct": "WildlifeZonesRow",
+   "rows": 39
+  },
+  {
+   "t": "/Game/Data/World/DT_WorldAchievements",
+   "struct": "WorldAchievementsRow",
+   "rows": 93
+  },
+  {
+   "t": "/Game/Data/World/DT_WorldBosses",
+   "struct": "WorldBossesRow",
+   "rows": 8
+  },
+  {
+   "t": "/Game/Data/World/DT_WorldLocations",
+   "struct": "WorldLocationsRow",
+   "rows": 198
+  },
+  {
+   "t": "/Game/Data/World/DT_WorldRegions",
+   "struct": "WorldRegionsRow",
+   "rows": 16
+  },
+  {
+   "t": "/Game/Data/World/DT_WorldSpawns",
+   "struct": "DLWorldSpawnRow",
+   "rows": 5383
+  }
+ ]
+}
