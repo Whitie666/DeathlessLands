@@ -46,6 +46,9 @@ struct FDLHeroAnimState
 	bool bBendLegs = false;     // apply the procedural straddle / kneel on top of the ride clip
 	uint8 GripLeft = 0;         // weapon_grip: 0 none, 1 fist on a grip, 2 bow string hook (UDLRangedComponent::GetGripHands)
 	uint8 GripRight = 0;
+	bool bTwoHandIK = false;    // rebuild grips: left hand on the shaft of a two-handed weapon
+	FVector TwoHandTarget = FVector::ZeroVector;   // left hand bone target, in hand_r space
+	FQuat TwoHandRot = FQuat::Identity;            // left hand bone rotation, in hand_r space
 };
 
 /** weapon_grip: finger curl, copied from UDLRangedSettings on the game thread. */
@@ -116,8 +119,16 @@ private:
 	uint8 GripStyle[2] = { 0, 0 };        // last non-zero style, so the blend-out keeps its shape
 	TArray<int32> GripBones[2];           // compact indices: 4 fingers x 3 joints, then thumb x 3 (INDEX_NONE if missing)
 	int32 WristBones[2] = { INDEX_NONE, INDEX_NONE };   // hand_pose: compact index of hand_l, hand_r
+	TArray<FVector> CurlAxes[2];          // rebuild grips: per finger bone, local axis that closes it toward the palm (from the rig)
 	uint16 GripBonesSerial = 0;
 	bool bGripBonesValid = false;
+
+	// rebuild grips: two-bone IK of the left arm onto the shaft of a two-handed weapon.
+	void ApplyTwoHandIK(FPoseContext& Output);
+	float TwoHandWeight = 0.f;
+	int32 ArmBones[4] = { INDEX_NONE, INDEX_NONE, INDEX_NONE, INDEX_NONE };   // upperarm_l, lowerarm_l, hand_l, hand_r
+	uint16 ArmBonesSerial = 0;
+	bool bArmBonesValid = false;
 
 	// Upper-body one-shot (draw/sheathe): spine_01 and everything under it.
 	void BuildUpperMask(const FBoneContainer& Bones);
@@ -205,6 +216,9 @@ public:
 	UPROPERTY(Transient) TArray<TObjectPtr<UAnimSequenceBase>> JumpRunClips;
 	UPROPERTY(Transient) TObjectPtr<UAnimSequenceBase> RunStopClip;
 	UPROPERTY(Transient) TArray<TObjectPtr<UAnimSequenceBase>> IdleFidgetClips;
+	// rebuild grips: drawn two-handers stand in a two-hand guard instead of the relaxed idle.
+	UPROPERTY(Transient) TObjectPtr<UAnimSequenceBase> BaseIdleClip;
+	UPROPERTY(Transient) TObjectPtr<UAnimSequenceBase> TwoHandIdleClip;
 	TWeakObjectPtr<class UAnimMontage> RunStopMontage;
 	TWeakObjectPtr<class UAnimMontage> FidgetMontage;
 	bool bLocoFromSettings[4] = { false, false, false, false };   // idle, walk, run, sprint came from UDLHeroAnimSettings

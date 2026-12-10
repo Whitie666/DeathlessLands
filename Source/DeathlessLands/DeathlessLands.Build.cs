@@ -16,7 +16,7 @@ public class DeathlessLands : ModuleRules
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
 			"Core", "CoreUObject", "Engine", "InputCore", "ApplicationCore", "RHI",
-			"NetCore", "DeveloperSettings",
+			"NetCore", "DeveloperSettings", "AnimationCore",
 			"GameplayAbilities", "GameplayTags", "GameplayTasks",
 			"AIModule", "NavigationSystem", "StateTreeModule", "GameplayStateTreeModule",
 			"Niagara", "AudioMixer", "PhysicsCore",

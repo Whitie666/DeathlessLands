@@ -401,7 +401,8 @@ void ADLHeroCharacter::UpdateWeaponDrawn()
 			LastCombatVisualTime = FMath::Max(LastCombatVisualTime, Now - 0.1f);
 		}
 	}
-	const bool bWant = Now - LastCombatVisualTime < 5.f && !IsDead();
+	static IConsoleVariable* ForceDrawn = IConsoleManager::Get().FindConsoleVariable(TEXT("dl.Debug.ForceDrawn"));
+	const bool bWant = (Now - LastCombatVisualTime < 5.f || (ForceDrawn && ForceDrawn->GetBool())) && !IsDead();
 	if (PendingDrawState >= 0)
 	{
 		if ((PendingDrawState == 1) != bWant)

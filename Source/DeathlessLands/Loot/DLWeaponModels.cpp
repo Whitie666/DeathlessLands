@@ -1,4 +1,5 @@
 #include "Loot/DLWeaponModels.h"
+#include "Combat/DLRangedSettings.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
@@ -226,6 +227,18 @@ namespace
 
 namespace DLWeaponModels
 {
+	static FName GDebugRow;
+	void SetDebugRow(FName Row) { GDebugRow = Row; }
+	TArray<FName> RowNamesFor(EDLWeaponType Type)
+	{
+		TArray<FName> Out;
+		if (const TArray<const FDLWeaponModelRow*>* Rows = GetDataRows().Find(Type))
+		{
+			for (const FDLWeaponModelRow* R : *Rows) { if (const FName* N = GetDataRowNames().Find(R)) { Out.Add(*N); } }
+		}
+		return Out;
+	}
+
 	float TargetLength(EDLWeaponType Type)
 	{
 		using W = EDLWeaponType;
@@ -345,6 +358,15 @@ namespace DLWeaponModels
 				Acc += (*Rows)[Start]->Weight;
 				if (Pick < Acc) break;
 			}
+			if (!GDebugRow.IsNone())
+			{
+				// Test aid (DL.Arena.GripShots): force one named row of this type.
+				for (int32 j = 0; j < Rows->Num(); ++j)
+				{
+					const FName* N = GetDataRowNames().Find((*Rows)[j]);
+					if (N && *N == GDebugRow) { Start = j; break; }
+				}
+			}
 			for (int32 i = 0; i < Rows->Num(); ++i)
 			{
 				const FDLWeaponModelRow* R = (*Rows)[(Start + i) % Rows->Num()];
@@ -371,6 +393,15 @@ namespace DLWeaponModels
 			{
 				Acc += (*Rows)[Start]->Weight;
 				if (Pick < Acc) break;
+			}
+			if (!GDebugRow.IsNone())
+			{
+				// Test aid (DL.Arena.GripShots): force one named row of this type.
+				for (int32 j = 0; j < Rows->Num(); ++j)
+				{
+					const FName* N = GetDataRowNames().Find((*Rows)[j]);
+					if (N && *N == GDebugRow) { Start = j; break; }
+				}
 			}
 			for (int32 i = 0; i < Rows->Num(); ++i)
 			{
@@ -417,9 +448,13 @@ namespace DLWeaponModels
 		/** hip_fit_spawn: the fist of the hand bone Comp rides on, read from the body's own reference skeleton, in that
 		 *  bone's space: grip point, blade direction (knuckle line out of the thumb side) and palm normal. False when the
 		 *  skeleton has no finger bones (then the old fixed placement is used). */
+		bool ResolveFistBody(const USkinnedMeshComponent* Body, bool bLeftHand, FVector& OutGrip, FVector& OutBlade, FVector& OutPalm, FVector& OutFingers);
 		bool ResolveFist(const UStaticMeshComponent* Comp, bool bLeftHand, FVector& OutGrip, FVector& OutBlade, FVector& OutPalm, FVector& OutFingers)
 		{
-			const USkinnedMeshComponent* Body = Cast<USkinnedMeshComponent>(Comp->GetAttachParent());
+			return ResolveFistBody(Cast<USkinnedMeshComponent>(Comp->GetAttachParent()), bLeftHand, OutGrip, OutBlade, OutPalm, OutFingers);
+		}
+		bool ResolveFistBody(const USkinnedMeshComponent* Body, bool bLeftHand, FVector& OutGrip, FVector& OutBlade, FVector& OutPalm, FVector& OutFingers)
+		{
 			const USkinnedAsset* Asset = Body ? Body->GetSkinnedAsset() : nullptr;
 			if (!Asset)
 			{
@@ -474,8 +509,51 @@ namespace DLWeaponModels
 			OutFingers = Fingers;
 			OutGrip = Fingers * (Len * Set->HeldGripAlong) + Palm * (Len * Set->HeldGripPalm)
 				+ Fingers * Set->HeldOffset.X + Palm * Set->HeldOffset.Y + Knuckles * Set->HeldOffset.Z;
+			// rebuild grips: the hollow of the closed fist. Curl the middle finger the way the anim proxy does (axis from the
+			// rig, GripDegrees) and take the centre of knuckle, both curled joints and the palm: the grip goes through there.
+			{
+				const UDLRangedSettings* RS = UDLRangedSettings::Get();
+				FTransform Chain[3];
+				bool bChain = true;
+				for (int32 j = 0; j < 3 && bChain; ++j)
+				{
+					bChain = RefCS(*FString::Printf(TEXT("middle_0%d"), j + 1), Chain[j]);
+				}
+				if (bChain)
+				{
+					// Local transforms of the chain, then re-run FK with each joint curled toward the palm.
+					FVector Pts[3];
+					Pts[0] = Chain[0].GetLocation();
+					FTransform Cur = Chain[0];
+					for (int32 j = 0; j < 3; ++j)
+					{
+						const FTransform Local = j == 0 ? FTransform::Identity : Chain[j].GetRelativeTransform(Chain[j - 1]);
+						if (j > 0) { Cur = Local * Cur; }
+						FVector Dir = (j < 2 ? Chain[j + 1].GetLocation() - Chain[j].GetLocation() : Chain[j].GetLocation() - Chain[j - 1].GetLocation()).GetSafeNormal();
+						const FVector PalmCS = Hand.TransformVectorNoScale(Palm);
+						const FVector AxisCS = FVector::CrossProduct(Dir, PalmCS).GetSafeNormal();
+						const float Deg = RS ? RS->GripDegrees[j] : 60.f;
+						Cur.SetRotation(FQuat(AxisCS, FMath::DegreesToRadians(Deg)) * Cur.GetRotation());
+						if (j < 2)
+						{
+							const FTransform NextLocal = Chain[j + 1].GetRelativeTransform(Chain[j]);
+							Pts[j + 1] = (NextLocal * Cur).GetLocation();
+						}
+					}
+					const FVector Tip = Cur.TransformPosition(Chain[2].GetRelativeTransform(Chain[1]).GetLocation());
+					const FVector PalmPt = Hand.GetLocation() + Hand.TransformVectorNoScale(Fingers) * (Len * 0.55f);
+					const FVector HoleCS = (Pts[0] + Pts[1] + Pts[2] + Tip + PalmPt) / 5.f;
+					OutGrip = Hand.InverseTransformPosition(HoleCS) + Fingers * Set->HeldOffset.X + Palm * Set->HeldOffset.Y + Knuckles * Set->HeldOffset.Z;
+				}
+			}
 			return true;
 		}
+	}
+
+	bool FistFrame(const USkinnedMeshComponent* Body, bool bLeftHand, FVector& OutGrip, FVector& OutBlade, FVector& OutPalm)
+	{
+		FVector Fingers;
+		return ResolveFistBody(Body, bLeftHand, OutGrip, OutBlade, OutPalm, Fingers);
 	}
 
 	bool ApplyHeld(UStaticMeshComponent* Comp, EDLWeaponType Type, int32 Seed, bool bLeftHand)

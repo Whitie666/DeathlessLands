@@ -19,6 +19,10 @@
 #include "Traversal/DLMountComponent.h"
 #include "Stable/DLStableSettings.h"
 #include "Combat/DLRangedComponent.h"
+#include "TwoBoneIK.h"
+#include "Characters/DLHeroCharacter.h"
+#include "Components/StaticMeshComponent.h"
+#include "Loot/DLWeaponModels.h"
 #include "Combat/DLRangedSettings.h"
 
 namespace
@@ -167,6 +171,8 @@ void UDLHeroAnimInstance::NativeInitializeAnimation()
 			(int32)(ClipAssets[(int32)EDLHeroClip::StairsWalk] != nullptr), (int32)(ClipAssets[(int32)EDLHeroClip::StairsRun] != nullptr),
 			JumpRunClips.Num(), (int32)(RunStopClip != nullptr), IdleFidgetClips.Num());
 	}
+	BaseIdleClip = ClipAssets[(int32)EDLHeroClip::Idle];
+	TwoHandIdleClip = UDLHeroAnimSettings::LoadClip(FSoftObjectPath(TEXT("/Game/Hero/Animations/Spear/A_2H_Idle_01.A_2H_Idle_01")));
 	// A state without its own clip borrows the nearest old one, so the hero never drops to the reference pose.
 	auto Borrow = [this](EDLHeroClip Clip, EDLHeroClip From)
 	{
@@ -415,7 +421,7 @@ void UDLHeroAnimInstance::UpdateLocoExtras(const UDLCharacterMovementComponent* 
 	const bool bStill = S->bIdleFidgets && bGround && !bMoveKey && GameState.Speed < 5.f && !GameState.bCrouched
 		&& !IsAnyMontagePlaying() && !UpperClip;
 	StillTime = bStill ? StillTime + DeltaSeconds : 0.f;
-	if (bStill && StillTime >= NextFidget && IdleFidgetClips.Num() > 0)
+	if (bStill && StillTime >= NextFidget && IdleFidgetClips.Num() > 0 && !GameState.bTwoHandIK)
 	{
 		int32 Pick = FMath::RandRange(0, IdleFidgetClips.Num() - 1);
 		if (Pick == LastFidget && IdleFidgetClips.Num() > 1)
@@ -466,6 +472,73 @@ void UDLHeroAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	if (const UDLRangedComponent* Ranged = GameState.bDowned ? nullptr : UDLRangedComponent::Get(Character))
 	{
 		Ranged->GetGripHands(GameState.GripLeft, GameState.GripRight);   // weapon_grip
+	}
+	// rebuild grips: two-handed melee weapons get the left hand on the shaft (IK in the proxy).
+	GameState.bTwoHandIK = false;
+	if (const ADLHeroCharacter* Hero = Cast<ADLHeroCharacter>(Character))
+	{
+		const EDLWeaponType T = Hero->GetSlotWeaponType(EDLEquipSlot::MainHand);
+		const bool bLong = T == EDLWeaponType::Polearm || T == EDLWeaponType::BattleStaff || T == EDLWeaponType::MagicStaff
+			|| T == EDLWeaponType::Halberd || T == EDLWeaponType::Scythe || T == EDLWeaponType::Lance || T == EDLWeaponType::Twinblade;
+		const bool bHeavy = T == EDLWeaponType::Greatsword || T == EDLWeaponType::GreatHammer || T == EDLWeaponType::Greataxe
+			|| T == EDLWeaponType::Greatclub || T == EDLWeaponType::Anchor;
+		const UStaticMeshComponent* W = Hero->DebugHandMesh(false);
+		USkeletalMeshComponent* Body = Hero->GetMesh();
+		static IConsoleVariable* DbgTwoHand = IConsoleManager::Get().RegisterConsoleVariable(TEXT("dl.Debug.TwoHand"), 0, TEXT("Log the two-hand grip state each second."));
+		static double LastTwoHandLog = 0.0;
+		if (DbgTwoHand->GetInt() != 0 && FPlatformTime::Seconds() - LastTwoHandLog > 1.0)
+		{
+			LastTwoHandLog = FPlatformTime::Seconds();
+			UE_LOG(LogTemp, Log, TEXT("DLTEST TwoHand %s type=%d long=%d heavy=%d mesh=%s vis=%d socket=%s downed=%d swim=%d climb=%d mount=%d"),
+				*Hero->GetName(), (int32)T, (int32)bLong, (int32)bHeavy, W && W->GetStaticMesh() ? *W->GetStaticMesh()->GetName() : TEXT("none"),
+				W ? (int32)W->IsVisible() : -1, W ? *W->GetAttachSocketName().ToString() : TEXT("-"), (int32)GameState.bDowned,
+				(int32)GameState.bSwimming, (int32)GameState.bClimbing, (int32)GameState.bMounted);
+		}
+		if ((bLong || bHeavy) && !GameState.bDowned && !GameState.bSwimming && !GameState.bClimbing && !GameState.bMounted
+			&& W && W->IsVisible() && W->GetStaticMesh() && Body && W->GetAttachSocketName() == FName(TEXT("hand_r")))
+		{
+			// Shaft: the mesh's longest local axis, pointing from the hand to the far end.
+			const FBox Box = W->GetStaticMesh()->GetBoundingBox();
+			const FVector E = Box.GetExtent();
+			const int32 A = (E.X >= E.Y && E.X >= E.Z) ? 0 : (E.Y >= E.Z ? 1 : 2);
+			const FTransform WT = W->GetComponentTransform();
+			FVector LocalLo = Box.GetCenter(), LocalHi = Box.GetCenter();
+			LocalLo[A] = Box.Min[A];
+			LocalHi[A] = Box.Max[A];
+			FVector Lo = WT.TransformPosition(LocalLo), Hi = WT.TransformPosition(LocalHi);
+			const FTransform HandR = Body->GetSocketTransform(TEXT("hand_r"));
+			const FVector HandPos = HandR.GetLocation();
+			if (FVector::DistSquared(HandPos, Lo) > FVector::DistSquared(HandPos, Hi)) { Swap(Lo, Hi); }
+			const FVector Dir = (Hi - Lo).GetSafeNormal();
+			const FVector OnShaft = Lo + Dir * FVector::DotProduct(HandPos - Lo, Dir);
+			const float ToNear = FVector::DotProduct(OnShaft - Lo, Dir);
+			const float Gap = bLong ? 38.f : 15.f;
+			// Heavy weapons: the second hand goes toward the pommel when there is room, else up the grip.
+			const FVector Along = bLong || ToNear < Gap ? Dir * Gap : -Dir * Gap;
+			// Left fist: knuckle line along the shaft (index side toward the head), palm opposite the right palm on long
+			// shafts and the same way on heavy hilts; the bone goes where its fist hollow sits on the shaft.
+			FVector GripL, BladeL, PalmL, GripR, BladeR, PalmR;
+			FVector Target = HandPos + Along;
+			FQuat RotL = Body->GetSocketQuaternion(TEXT("hand_l"));
+			if (DLWeaponModels::FistFrame(Body, true, GripL, BladeL, PalmL) && DLWeaponModels::FistFrame(Body, false, GripR, BladeR, PalmR))
+			{
+				const FVector PalmRW = HandR.TransformVectorNoScale(PalmR);
+				FVector PalmW = bLong ? -PalmRW : PalmRW;
+				PalmW = (PalmW - Dir * FVector::DotProduct(PalmW, Dir)).GetSafeNormal();
+				const FMatrix Local = FRotationMatrix::MakeFromXY(BladeL, PalmL);
+				const FMatrix World = FRotationMatrix::MakeFromXY(Dir, PalmW);
+				RotL = (World.ToQuat() * Local.ToQuat().Inverse()).GetNormalized();
+				Target = OnShaft + Along - RotL.RotateVector(GripL * HandR.GetScale3D().X);
+			}
+			GameState.TwoHandTarget = HandR.InverseTransformPosition(Target);
+			GameState.TwoHandRot = HandR.GetRotation().Inverse() * RotL;
+			GameState.bTwoHandIK = !Dir.IsNearlyZero();
+			if (GameState.bTwoHandIK && GameState.GripLeft == 0) { GameState.GripLeft = 1; }
+		}
+	}
+	if (BaseIdleClip && ClipAssets.IsValidIndex((int32)EDLHeroClip::Idle))
+	{
+		ClipAssets[(int32)EDLHeroClip::Idle] = (GameState.bTwoHandIK && TwoHandIdleClip) ? TwoHandIdleClip.Get() : BaseIdleClip.Get();
 	}
 	if (GameState.bDowned)
 	{
@@ -610,6 +683,7 @@ void FDLHeroAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSecon
 				}
 				GripWeight[h] = FMath::FInterpConstantTo(GripWeight[h], Want[h] != 0 ? 1.f : 0.f, DeltaSeconds, FMath::Max(0.5f, Set->GripBlendSpeed));
 			}
+			TwoHandWeight = FMath::FInterpConstantTo(TwoHandWeight, State.bTwoHandIK ? 1.f : 0.f, DeltaSeconds, 5.f);
 		}
 		for (int32 i = 0; i < (int32)EDLHeroClip::Count; ++i)
 		{
@@ -944,6 +1018,7 @@ bool FDLHeroAnimProxy::Evaluate(FPoseContext& Output)
 		EvaluateBase(Output);
 		ApplyUpperBody(Output);
 		ApplyGrip(Output);        // weapon_grip
+		ApplyTwoHandIK(Output);
 		ApplyRiderLegs(Output);   // mounts_pets
 		DLCreator::ApplyProportions(Output.Pose, Proportions);
 		return true;
@@ -962,6 +1037,7 @@ bool FDLHeroAnimProxy::Evaluate(FPoseContext& Output)
 	SlotEvaluatePose(HeroAnimSlotName, SourceData, SourceWeight, OutData, SlotNodeWeight, TotalNodeWeight);
 	ApplyUpperBody(Output);
 	ApplyGrip(Output);        // weapon_grip
+	ApplyTwoHandIK(Output);
 	ApplyRiderLegs(Output);   // mounts_pets: legs stay in the saddle during saddle attacks (legendary mounts)
 	DLCreator::ApplyProportions(Output.Pose, Proportions);
 	return true;
@@ -991,6 +1067,50 @@ void FDLHeroAnimProxy::ApplyGrip(FPoseContext& Output)
 					const int32 MeshIndex = Ref.FindBoneIndex(FName(*FString::Printf(TEXT("%s_0%d_%s"), Fingers[f], j, Sides[h])));
 					const FCompactPoseBoneIndex Compact = MeshIndex == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(MeshIndex));
 					GripBones[h].Add(Compact.GetInt());
+				}
+			}
+		}
+		// rebuild grips: work out each finger joint's curl axis from the skeleton itself (any rig, either hand),
+		// instead of one hand-tuned local axis: axis = finger direction x palm normal, in the bone's own space.
+		for (int32 h = 0; h < 2; ++h)
+		{
+			CurlAxes[h].Init(FVector::UpVector, 15);
+			auto RefCS = [&Ref](const FString& Name, FTransform& Out)
+			{
+				const int32 I = Ref.FindBoneIndex(FName(*Name));
+				if (I == INDEX_NONE) { return false; }
+				Out = FAnimationRuntime::GetComponentSpaceTransformRefPose(Ref, I);
+				return true;
+			};
+			FTransform Hand, Idx, Pnk, Mid, Thm;
+			if (!RefCS(FString::Printf(TEXT("hand_%s"), Sides[h]), Hand) || !RefCS(FString::Printf(TEXT("index_01_%s"), Sides[h]), Idx)
+				|| !RefCS(FString::Printf(TEXT("pinky_01_%s"), Sides[h]), Pnk) || !RefCS(FString::Printf(TEXT("middle_01_%s"), Sides[h]), Mid)
+				|| !RefCS(FString::Printf(TEXT("thumb_01_%s"), Sides[h]), Thm))
+			{
+				continue;
+			}
+			const FVector FingerDir = (Mid.GetLocation() - Hand.GetLocation()).GetSafeNormal();
+			FVector Knuckles = Idx.GetLocation() - Pnk.GetLocation();
+			Knuckles = (Knuckles - FingerDir * FVector::DotProduct(Knuckles, FingerDir)).GetSafeNormal();
+			FVector Palm = FVector::CrossProduct(FingerDir, Knuckles).GetSafeNormal();
+			if (FVector::DotProduct(Palm, Thm.GetLocation() - Hand.GetLocation()) < 0.f) { Palm = -Palm; }
+			for (int32 f = 0; f < 5; ++f)
+			{
+				for (int32 j = 1; j <= 3; ++j)
+				{
+					FTransform B, Child;
+					if (!RefCS(FString::Printf(TEXT("%s_0%d_%s"), Fingers[f], j, Sides[h]), B)) { continue; }
+					FVector Dir;
+					if (j < 3 && RefCS(FString::Printf(TEXT("%s_0%d_%s"), Fingers[f], j + 1, Sides[h]), Child)) { Dir = Child.GetLocation() - B.GetLocation(); }
+					else { Dir = B.GetLocation() - Hand.GetLocation(); }
+					Dir.Normalize();
+					// The thumb closes across the palm toward the fingers; the fingers close toward the palm.
+					const FVector Toward = f == 4 ? (Mid.GetLocation() - B.GetLocation()).GetSafeNormal() : Palm;
+					const FVector AxisCS = FVector::CrossProduct(Dir, Toward).GetSafeNormal();
+					if (!AxisCS.IsNearlyZero())
+					{
+						CurlAxes[h][f * 3 + (j - 1)] = B.GetRotation().UnrotateVector(AxisCS);
+					}
 				}
 			}
 		}
@@ -1031,12 +1151,66 @@ void FDLHeroAnimProxy::ApplyGrip(FPoseContext& Output)
 			const bool bThumb = i >= 12;
 			const int32 Joint = i % 3;
 			const float Angle = bThumb ? Grip.ThumbDeg[Joint] : Deg[Joint];
-			const FQuat Curl(bThumb ? ThumbAxis : Axis, FMath::DegreesToRadians(Angle));
+			const FVector& RigAxis = CurlAxes[h].IsValidIndex(i) ? CurlAxes[h][i] : (bThumb ? ThumbAxis : Axis);
+			const FQuat Curl(RigAxis, FMath::DegreesToRadians(Angle));
 			const FQuat Target = Bones.GetRefPoseTransform(Index).GetRotation() * Curl;
 			FTransform& T = Output.Pose[Index];
 			T.SetRotation(FQuat::Slerp(T.GetRotation(), Target, W).GetNormalized());
 		}
 	}
+}
+
+void FDLHeroAnimProxy::ApplyTwoHandIK(FPoseContext& Output)
+{
+	const float Alpha = FMath::Clamp(TwoHandWeight, 0.f, 1.f);
+	if (Alpha <= ZERO_ANIMWEIGHT_THRESH)
+	{
+		return;
+	}
+	const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+	if (!bArmBonesValid || ArmBonesSerial != Bones.GetSerialNumber())
+	{
+		static const TCHAR* Names[4] = { TEXT("upperarm_l"), TEXT("lowerarm_l"), TEXT("hand_l"), TEXT("hand_r") };
+		const FReferenceSkeleton& Ref = Bones.GetReferenceSkeleton();
+		for (int32 i = 0; i < 4; ++i)
+		{
+			const int32 MeshIndex = Ref.FindBoneIndex(Names[i]);
+			ArmBones[i] = MeshIndex == INDEX_NONE ? INDEX_NONE : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(MeshIndex)).GetInt();
+		}
+		ArmBonesSerial = Bones.GetSerialNumber();
+		bArmBonesValid = true;
+	}
+	for (int32 i = 0; i < 4; ++i)
+	{
+		if (ArmBones[i] == INDEX_NONE) { return; }
+	}
+	const FCompactPoseBoneIndex UI(ArmBones[0]), LI(ArmBones[1]), HI(ArmBones[2]), RI(ArmBones[3]);
+	FCSPose<FCompactPose> CS;
+	CS.InitPose(Output.Pose);
+	const FTransform U = CS.GetComponentSpaceTransform(UI);
+	const FTransform L = CS.GetComponentSpaceTransform(LI);
+	const FTransform H = CS.GetComponentSpaceTransform(HI);
+	const FTransform R = CS.GetComponentSpaceTransform(RI);
+	const FVector Goal = FMath::Lerp(H.GetLocation(), R.TransformPosition(State.TwoHandTarget), Alpha);
+	// Pole: keep the elbow bending the way the clip bent it, pushed a little down and out.
+	const FVector Mid = (U.GetLocation() + H.GetLocation()) * 0.5f;
+	const FVector Pole = L.GetLocation() + (L.GetLocation() - Mid).GetSafeNormal() * 30.f + FVector(0.f, 0.f, -15.f);
+	FVector OutJoint, OutEnd;
+	AnimationCore::SolveTwoBoneIK(U.GetLocation(), L.GetLocation(), H.GetLocation(), Pole, Goal, OutJoint, OutEnd, false, 1.f, 1.f);
+	FTransform NewU = U, NewL = L, NewH = H;
+	const FQuat DU = FQuat::FindBetweenNormals((L.GetLocation() - U.GetLocation()).GetSafeNormal(), (OutJoint - U.GetLocation()).GetSafeNormal());
+	NewU.SetRotation((DU * U.GetRotation()).GetNormalized());
+	const FQuat DL = FQuat::FindBetweenNormals((H.GetLocation() - L.GetLocation()).GetSafeNormal(), (OutEnd - OutJoint).GetSafeNormal());
+	NewL.SetLocation(OutJoint);
+	NewL.SetRotation((DL * DU * L.GetRotation()).GetNormalized());
+	NewH.SetLocation(OutEnd);
+	NewH.SetRotation(FQuat::Slerp((DL * DU * H.GetRotation()).GetNormalized(), (R.GetRotation() * State.TwoHandRot).GetNormalized(), Alpha).GetNormalized());
+	TArray<FBoneTransform> Out;
+	Out.Add(FBoneTransform(UI, NewU));
+	Out.Add(FBoneTransform(LI, NewL));
+	Out.Add(FBoneTransform(HI, NewH));
+	CS.SafeSetCSBoneTransforms(Out);
+	FCSPose<FCompactPose>::ConvertComponentPosesToLocalPoses(MoveTemp(CS), Output.Pose);
 }
 
 void FDLHeroAnimProxy::ApplyRiderLegs(FPoseContext& Output)

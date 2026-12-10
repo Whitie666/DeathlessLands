@@ -267,6 +267,11 @@ protected:
 
 	// Simple stand-in weapons in the hands, sized by weapon type and coloured by rarity.
 	void UpdateWeaponVisuals();
+public:
+	// Test aids (arena grip screenshots).
+	void DebugRefreshWeaponVisuals() { UpdateWeaponVisuals(); }
+	UStaticMeshComponent* DebugHandMesh(bool bOff) const { return bOff ? OffHandMesh.Get() : MainHandMesh.Get(); }
+protected:
 	// Out of combat the weapons are stowed: small ones at the hips, two-handers and shields on the back (cosmetic, every client).
 	bool StowWeapon(UStaticMeshComponent* Comp, const struct FDLItem& Item, bool bOffHand);
 	void UpdateWeaponDrawn();

@@ -11,6 +11,8 @@
 #include "Characters/DLEnemyCharacter.h"
 #include "Core/DLTypes.h"
 
+static TAutoConsoleVariable<bool> CVarDLForceDrawn(TEXT("dl.Debug.ForceDrawn"), false, TEXT("Test aid: heroes keep their weapons drawn (for grip screenshots)."));
+
 namespace DLArena
 {
 	static EDLWeaponType ParseWeapon(const FString& In)
@@ -272,5 +274,123 @@ namespace DLArenaSeq
 			TArray<FString> Steps;
 			FString::Join(Args, TEXT(" ")).TrimQuotes().ParseIntoArray(Steps, TEXT(";"), true);
 			RunNext(World, Steps);
+		}));
+}
+
+// ---- DL.Arena.GripShots <Type> [Off] : render every DT_WeaponModels row of a type in the first hero's hand ----
+// Writes Saved/GripShots/<Type>/<Row>_side.png and _front.png (512 px) plus index.csv, one row per few frames.
+// Set dl.Debug.ForceDrawn 1 and DL.Arena.Weapon <Type> first so the hand pose is the drawn one.
+#include "Loot/DLWeaponModels.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "ImageUtils.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Containers/Ticker.h"
+#include "Serialization/MemoryWriter.h"
+
+namespace DLGripShots
+{
+	struct FJob
+	{
+		TWeakObjectPtr<ADLHeroCharacter> Hero;
+		TWeakObjectPtr<USceneCaptureComponent2D> Cap;
+		TStrongObjectPtr<UTextureRenderTarget2D> RT;
+		TArray<FName> Rows;
+		FString Dir;
+		FString Csv;
+		bool bOff = false;
+		int32 Index = 0;
+		int32 Wait = 0;
+	};
+
+	static bool Shoot(FJob& J, const FString& File, const FVector& From, const FVector& At)
+	{
+		USceneCaptureComponent2D* Cap = J.Cap.Get();
+		if (!Cap) { return false; }
+		Cap->SetWorldLocationAndRotation(From, (At - From).Rotation());
+		Cap->CaptureScene();
+		TArray<uint8> Png;
+		FMemoryWriter Writer(Png);
+		if (!FImageUtils::ExportRenderTarget2DAsPNG(J.RT.Get(), Writer)) { return false; }
+		return FFileHelper::SaveArrayToFile(Png, *File);
+	}
+
+	static bool Tick(TSharedRef<FJob> J)
+	{
+		ADLHeroCharacter* H = J->Hero.Get();
+		if (!H || !J->Cap.IsValid())
+		{
+			DLWeaponModels::SetDebugRow(NAME_None);
+			return false;
+		}
+		if (J->Wait > 0) { --J->Wait; return true; }
+		// Shoot the row applied a few frames ago, then apply the next.
+		if (J->Index > 0)
+		{
+			const FName Row = J->Rows[J->Index - 1];
+			UStaticMeshComponent* W = H->DebugHandMesh(J->bOff);
+			const FName Bone = J->bOff ? FName(TEXT("hand_l")) : FName(TEXT("hand_r"));
+			const FVector Hand = H->GetMesh()->GetSocketLocation(Bone);
+			const FBoxSphereBounds B = W ? W->Bounds : FBoxSphereBounds(Hand, FVector(30.f), 30.f);
+			const FVector Focus = FMath::Lerp(Hand, B.Origin, 0.5f);
+			const float Dist = FMath::Clamp(B.SphereRadius * 2.4f, 70.f, 260.f);
+			const FVector Fwd = H->GetActorForwardVector();
+			const FVector Right = H->GetActorRightVector() * (J->bOff ? -1.f : 1.f);
+			const FString Base = J->Dir / Row.ToString();
+			const bool bOk = Shoot(*J, Base + TEXT("_side.png"), Focus + Right * Dist + Fwd * (Dist * 0.25f) + FVector(0, 0, 15), Focus)
+				&& Shoot(*J, Base + TEXT("_front.png"), Focus + (Fwd * 0.75f + Right * 0.75f).GetSafeNormal() * Dist + FVector(0, 0, 25), Focus)
+				&& Shoot(*J, Base + TEXT("_back.png"), Focus + (-Fwd * 0.75f + Right * 0.75f).GetSafeNormal() * Dist + FVector(0, 0, 25), Focus);
+			J->Csv += FString::Printf(TEXT("%s,%s,%d\n"), *Row.ToString(), W && W->GetStaticMesh() ? *W->GetStaticMesh()->GetPathName() : TEXT("none"), bOk ? 1 : 0);
+		}
+		if (J->Index >= J->Rows.Num())
+		{
+			FFileHelper::SaveStringToFile(J->Csv, *(J->Dir / TEXT("index.csv")));
+			DLWeaponModels::SetDebugRow(NAME_None);
+			H->DebugRefreshWeaponVisuals();
+			UE_LOG(LogTemp, Log, TEXT("DLTEST GripShots done %d rows -> %s"), J->Rows.Num(), *J->Dir);
+			if (J->Cap.IsValid()) { J->Cap->DestroyComponent(); }
+			return false;
+		}
+		DLWeaponModels::SetDebugRow(J->Rows[J->Index]);
+		H->DebugRefreshWeaponVisuals();
+		++J->Index;
+		J->Wait = 4;
+		return true;
+	}
+
+	static FAutoConsoleCommandWithWorldAndArgs Cmd(TEXT("DL.Arena.GripShots"),
+		TEXT("DL.Arena.GripShots <Type> [Off]: screenshot every model row of a weapon type in the first hero's hand."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* InWorld)
+		{
+			UWorld* World = DLArena::ServerWorld(InWorld);
+			const EDLWeaponType Type = Args.Num() > 0 ? DLArena::ParseWeapon(Args[0]) : EDLWeaponType::None;
+			ADLHeroCharacter* Hero = nullptr;
+			if (World) { for (TActorIterator<ADLHeroCharacter> It(World); It; ++It) { Hero = *It; break; } }
+			if (!Hero || Type == EDLWeaponType::None)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("DLTEST GripShots: need a game world with a hero and a weapon type"));
+				return;
+			}
+			TSharedRef<FJob> J = MakeShared<FJob>();
+			J->Hero = Hero;
+			J->bOff = Args.Num() > 1 && Args[1].Equals(TEXT("Off"), ESearchCase::IgnoreCase);
+			J->Rows = DLWeaponModels::RowNamesFor(Type);
+			J->Dir = FPaths::ProjectSavedDir() / TEXT("GripShots") / Args[0];
+			J->Csv = TEXT("row,mesh,ok\n");
+			UTextureRenderTarget2D* RT = NewObject<UTextureRenderTarget2D>();
+			RT->RenderTargetFormat = RTF_RGBA8;
+			RT->InitAutoFormat(512, 512);
+			J->RT.Reset(RT);
+			USceneCaptureComponent2D* Cap = NewObject<USceneCaptureComponent2D>(Hero);
+			Cap->TextureTarget = RT;
+			Cap->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+			Cap->bCaptureEveryFrame = false;
+			Cap->bCaptureOnMovement = false;
+			Cap->FOVAngle = 45.f;
+			Cap->RegisterComponent();
+			J->Cap = Cap;
+			UE_LOG(LogTemp, Log, TEXT("DLTEST GripShots start %s rows=%d"), *Args[0], J->Rows.Num());
+			FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([J](float) { return Tick(J); }));
 		}));
 }

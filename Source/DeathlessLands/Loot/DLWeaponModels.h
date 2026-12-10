@@ -11,6 +11,7 @@
 class UStaticMesh;
 class UStaticMeshComponent;
 class UMaterialInterface;
+class USkinnedMeshComponent;
 
 namespace DLWeaponModels
 {
@@ -36,7 +37,14 @@ namespace DLWeaponModels
 	// built-in table or there is none). UI icons rendered from the models are named after it: T_Icon_WM_<RowName>.
 	FName FindRowName(EDLWeaponType Type, int32 Seed);
 
+	// Test aids for DL.Arena.GripShots.
+	void SetDebugRow(FName Row);
+	TArray<FName> RowNamesFor(EDLWeaponType Type);
+
 	// Shows the model on Comp (attached to a hand bone), oriented tip-up along the thumb and gripped at its grip point.
+	// rebuild grips: closed-fist frame of a hand, in that hand bone space (grip hollow, knuckle line, palm normal).
+	bool FistFrame(const USkinnedMeshComponent* Body, bool bLeftHand, FVector& OutGrip, FVector& OutBlade, FVector& OutPalm);
+
 	bool ApplyHeld(UStaticMeshComponent* Comp, EDLWeaponType Type, int32 Seed, bool bLeftHand);
 
 	// Shows the model stowed on the body (back or hip). Basis turns the weapon's +Z to the blade direction and its flat
