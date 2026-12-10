@@ -676,7 +676,7 @@ void FDLHeroAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSecon
 			Grip.bBowInLeftHand = Set->bBowInLeftHand;
 			// rebuild hands (10 Dec): an empty hand takes a relaxed, slightly closed pose (style 4) instead of the clips'
 			// spread, claw-like fingers on this rig.
-			const uint8 Want[2] = { State.GripLeft != 0 ? State.GripLeft : (uint8)4, State.GripRight != 0 ? State.GripRight : (uint8)4 };
+			const uint8 Want[2] = { State.GripLeft, State.GripRight };   // 10 Dec: Whitie rejected the forced half-closed empty hand; empty hands follow the clip
 			for (int32 h = 0; h < 2; ++h)
 			{
 				if (Want[h] != 0)
