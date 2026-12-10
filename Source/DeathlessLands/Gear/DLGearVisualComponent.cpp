@@ -653,7 +653,7 @@ void UDLGearVisualComponent::RefreshDerived()
 					case EDLGearSlot::Boots: Hide = (int32)EDLBodyRegion::Feet; break;
 					case EDLGearSlot::Hands: Hide = (int32)EDLBodyRegion::Hands; break;
 					case EDLGearSlot::Legs: Hide = (int32)EDLBodyRegion::Thighs | (int32)EDLBodyRegion::Hips; break;
-					case EDLGearSlot::Chest: Hide = (int32)EDLBodyRegion::Torso; break;
+					// Chest: no default. The ROG chest pieces are harnesses over bare skin (Whitie 10 Dec: torso went missing).
 					default: break;
 					}
 				}
