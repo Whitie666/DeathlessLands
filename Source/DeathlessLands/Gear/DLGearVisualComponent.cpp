@@ -407,6 +407,7 @@ void UDLGearVisualComponent::DestroySlot(FSlotVisual& V)
 	V.Deform.Reset();
 	V.Rigid.Reset();
 	V.RigidSockets.Reset();
+	V.RigidFit.Reset();
 	V.Row = nullptr;
 	V.Requested.Reset();
 	V.bBuilt = false;
@@ -558,6 +559,29 @@ void UDLGearVisualComponent::BuildSlotComponents(EDLGearSlot Slot)
 			}
 			V.Rigid.Add(Comp);
 			V.RigidSockets.Add(Socket);
+			// rebuild fit (10 Dec): some generated parts came out at the wrong size or lying the wrong way on the new
+			// body (Templar helmet ~2x a head, Templar pauldrons standing upright like shields).
+			float Fit = 1.f;
+			{
+				const FVector Ext = Mesh->GetBoundingBox().GetExtent();
+				const FString S = Socket.ToString();
+				if (S == TEXT("DLG_Head"))
+				{
+					const float Half = FMath::Max(Ext.X, Ext.Y);
+					if (Half > 14.f) { Fit = 12.5f / Half; }
+				}
+				else if (S.StartsWith(TEXT("DLG_Shoulder")))
+				{
+					// A pauldron is a cap: its thinnest side goes up, over the shoulder.
+					if (Ext.X < Ext.Y && Ext.X < Ext.Z) { Comp->SetRelativeRotation(FRotator(90.f, 0.f, 0.f)); }
+					else if (Ext.Y < Ext.X && Ext.Y < Ext.Z) { Comp->SetRelativeRotation(FRotator(0.f, 0.f, -90.f)); }
+					const float Big = FMath::Max3(Ext.X, Ext.Y, Ext.Z);
+					if (Big > 11.f) { Fit = 10.f / Big; }
+				}
+			}
+			V.RigidFit.Add(Fit);
+			Comp->SetRelativeScale3D(Comp->GetRelativeScale3D() * Fit);
+
 		}
 	}
 	V.bBuilt = true;
@@ -850,7 +874,7 @@ void UDLGearVisualComponent::ApplySocketFit()
 			float Scale = 1.f;
 			for (const TPair<FName, FVector>& Pair : Row->Offset) { Offset += Pair.Value * Body->GetMorphTarget(Pair.Key); }
 			for (const TPair<FName, float>& Pair : Row->Scale) { Scale += Pair.Value * Body->GetMorphTarget(Pair.Key); }
-			Scale = FMath::Clamp(Scale, 0.7f, 1.6f);
+			Scale = FMath::Clamp(Scale, 0.7f, 1.6f) * (V.RigidFit.IsValidIndex(i) ? V.RigidFit[i] : 1.f);
 			const bool bMirrored = Comp->GetRelativeScale3D().Y < 0.f;
 			Comp->SetRelativeLocation(Offset);
 			Comp->SetRelativeScale3D(FVector(Scale, bMirrored ? -Scale : Scale, Scale));
