@@ -412,11 +412,15 @@ void UDLGearVisualComponent::DestroySlot(FSlotVisual& V)
 	V.bBuilt = false;
 }
 
+static TAutoConsoleVariable<int32> CVarGearSyncLoad(TEXT("dl.Gear.SyncLoad"), 0, TEXT("Load worn gear models synchronously (testing)."));
+
 void UDLGearVisualComponent::RebuildSlot(EDLGearSlot Slot)
 {
 	FSlotVisual& V = Slots[(int32)Slot];
 	DestroySlot(V);
 	RefreshDerived();   // the old piece is gone: give its skin and hair back while the new model streams in
+	UE_LOG(LogDLGear, Log, TEXT("DLTEST Gear rebuild slot=%d class=%d worn=%d visual=%d body=%s"), (int32)Slot, (int32)V.Desc.ArmorClass,
+		(int32)V.bWorn, (int32)IsVisual(), GetBody() && GetBody()->GetSkeletalMeshAsset() ? *GetBody()->GetSkeletalMeshAsset()->GetName() : TEXT("none"));
 	if (!V.bWorn || !IsVisual())
 	{
 		return;
@@ -429,7 +433,7 @@ void UDLGearVisualComponent::RebuildSlot(EDLGearSlot Slot)
 	EnsureTables();
 	if (!ResolveLook(V.Desc, V.Look))
 	{
-		UE_LOG(LogDLGear, Verbose, TEXT("No look for slot %d class %d"), (int32)V.Desc.Slot, (int32)V.Desc.ArmorClass);
+		UE_LOG(LogDLGear, Warning, TEXT("No look for slot %d class %d"), (int32)V.Desc.Slot, (int32)V.Desc.ArmorClass);
 		return;
 	}
 	const FDLGearLookRow* Found = LooksTable ? LooksTable->FindRow<FDLGearLookRow>(V.Look.LookRow, TEXT("DLGear"), false) : nullptr;
@@ -438,6 +442,8 @@ void UDLGearVisualComponent::RebuildSlot(EDLGearSlot Slot)
 		return;
 	}
 	V.RowData = *Found;
+	UE_LOG(LogDLGear, Log, TEXT("DLTEST Gear look %s male=%s female=%s rigid=%s"), *V.Look.LookRow.ToString(),
+		*Found->MeshMale.ToSoftObjectPath().ToString(), *Found->MeshFemale.ToSoftObjectPath().ToString(), *Found->RigidMesh.ToSoftObjectPath().ToString());
 	V.Row = &V.RowData;
 
 	// Ask for every model of the piece, also ones already in memory, so the handle keeps all of them alive until the build.
@@ -461,7 +467,7 @@ void UDLGearVisualComponent::RebuildSlot(EDLGearSlot Slot)
 	{
 		OnSlotLoaded(Slot, Generation);
 	}
-	else if (bPreviewMode)
+	else if (bPreviewMode || CVarGearSyncLoad.GetValueOnGameThread() != 0)
 	{
 		// Creator and inventory preview: the player is looking straight at it, so no pop-in.
 		UAssetManager::GetStreamableManager().RequestSyncLoad(ToLoad);
@@ -469,6 +475,7 @@ void UDLGearVisualComponent::RebuildSlot(EDLGearSlot Slot)
 	}
 	else
 	{
+		V.LoadStart = FPlatformTime::Seconds();
 		V.Loading = UAssetManager::GetStreamableManager().RequestAsyncLoad(ToLoad,
 			FStreamableDelegate::CreateUObject(this, &UDLGearVisualComponent::OnSlotLoaded, Slot, Generation));
 	}
@@ -477,6 +484,7 @@ void UDLGearVisualComponent::RebuildSlot(EDLGearSlot Slot)
 void UDLGearVisualComponent::OnSlotLoaded(EDLGearSlot Slot, int32 Generation)
 {
 	FSlotVisual& V = Slots[(int32)Slot];
+	UE_LOG(LogDLGear, Log, TEXT("DLTEST Gear loaded slot=%d gen=%d/%d worn=%d row=%d"), (int32)Slot, Generation, V.Generation, (int32)V.bWorn, V.Row ? 1 : 0);
 	if (V.Generation != Generation || !V.bWorn || !V.Row)
 	{
 		return;   // the slot changed again while this was loading
@@ -553,6 +561,7 @@ void UDLGearVisualComponent::BuildSlotComponents(EDLGearSlot Slot)
 		}
 	}
 	V.bBuilt = true;
+	UE_LOG(LogDLGear, Log, TEXT("DLTEST Gear built slot=%d deform=%d rigid=%d"), (int32)Slot, V.Deform.IsValid() ? 1 : 0, V.Rigid.Num());
 	ApplyLookMaterials(V);
 }
 
@@ -610,7 +619,21 @@ void UDLGearVisualComponent::RefreshDerived()
 			// A soft region is hidden only by a soft piece; a lone rigid plate does not cover the skin around it.
 			if (V.Deform.IsValid() || i == (int32)EDLGearSlot::Helmet)
 			{
-				Regions |= V.Row->HideBodyRegions;
+				int32 Hide = V.Row->HideBodyRegions;
+				// rebuild fit (10 Dec): most look rows still carry 0 here, so skin poked through boots, gloves and
+				// sleeves. A drawn soft piece hides at least the skin it is built to cover.
+				if (Hide == 0 && V.Deform.IsValid())
+				{
+					switch ((EDLGearSlot)i)
+					{
+					case EDLGearSlot::Boots: Hide = (int32)EDLBodyRegion::Feet; break;
+					case EDLGearSlot::Hands: Hide = (int32)EDLBodyRegion::Hands; break;
+					case EDLGearSlot::Legs: Hide = (int32)EDLBodyRegion::Thighs | (int32)EDLBodyRegion::Hips; break;
+					case EDLGearSlot::Chest: Hide = (int32)EDLBodyRegion::Torso; break;
+					default: break;
+					}
+				}
+				Regions |= Hide;
 			}
 			Hair = (EDLGearHairMode)FMath::Max((int32)Hair, (int32)V.Row->HairMode);
 			if (V.Deform.IsValid())
@@ -843,6 +866,23 @@ void UDLGearVisualComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	if (!Body)
 	{
 		return;
+	}
+
+	// rebuild fit (10 Dec): in the new project async gear loads never called back, so heroes stayed bare. A load
+	// still pending after 1.5 s is finished synchronously.
+	for (int32 i = 0; i < (int32)EDLGearSlot::Count; ++i)
+	{
+		FSlotVisual& V = Slots[i];
+		if (V.Loading.IsValid() && !V.bBuilt && V.bWorn && FPlatformTime::Seconds() - V.LoadStart > 1.5)
+		{
+			const int32 Gen = V.Generation;
+			const TArray<FSoftObjectPath> Paths = V.Requested;
+			V.Loading->CancelHandle();
+			V.Loading.Reset();
+			UAssetManager::GetStreamableManager().RequestSyncLoad(Paths);
+			UE_LOG(LogDLGear, Log, TEXT("Gear slot %d: async load stuck, loaded synchronously"), i);
+			OnSlotLoaded((EDLGearSlot)i, Gen);
+		}
 	}
 
 	// The creator can swap the body (female <-> male): every piece has a model per sex.

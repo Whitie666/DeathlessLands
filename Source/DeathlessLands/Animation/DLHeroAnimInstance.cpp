@@ -674,7 +674,9 @@ void FDLHeroAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSecon
 			Grip.BowWrist = Set->BowWristRotation.Quaternion();          // hand_pose
 			Grip.CrossbowWrist = Set->CrossbowWristRotation.Quaternion();
 			Grip.bBowInLeftHand = Set->bBowInLeftHand;
-			const uint8 Want[2] = { State.GripLeft, State.GripRight };
+			// rebuild hands (10 Dec): an empty hand takes a relaxed, slightly closed pose (style 4) instead of the clips'
+			// spread, claw-like fingers on this rig.
+			const uint8 Want[2] = { State.GripLeft != 0 ? State.GripLeft : (uint8)4, State.GripRight != 0 ? State.GripRight : (uint8)4 };
 			for (int32 h = 0; h < 2; ++h)
 			{
 				if (Want[h] != 0)
@@ -1137,7 +1139,10 @@ void FDLHeroAnimProxy::ApplyGrip(FPoseContext& Output)
 				T.SetRotation(FQuat::Slerp(T.GetRotation(), T.GetRotation() * Wrist, W).GetNormalized());
 			}
 		}
-		const FVector& Deg = GripStyle[h] == 2 ? Grip.StringDeg : Grip.Deg;
+		static const FVector RelaxDeg(22.f, 30.f, 18.f);
+		static const FVector RelaxThumb(8.f, 12.f, 8.f);
+		const bool bRelax = GripStyle[h] == 4;
+		const FVector& Deg = bRelax ? RelaxDeg : (GripStyle[h] == 2 ? Grip.StringDeg : Grip.Deg);
 		const FVector& Axis = h == 0 ? Grip.AxisL : Grip.AxisR;
 		const FVector& ThumbAxis = h == 0 ? Grip.ThumbAxisL : Grip.ThumbAxisR;
 		for (int32 i = 0; i < GripBones[h].Num(); ++i)
@@ -1150,7 +1155,8 @@ void FDLHeroAnimProxy::ApplyGrip(FPoseContext& Output)
 			const FCompactPoseBoneIndex Index(Compact);
 			const bool bThumb = i >= 12;
 			const int32 Joint = i % 3;
-			const float Angle = bThumb ? Grip.ThumbDeg[Joint] : Deg[Joint];
+			// Relaxed: pinky side curls a little more than the index, like a resting hand.
+			const float Angle = bThumb ? (bRelax ? RelaxThumb[Joint] : Grip.ThumbDeg[Joint]) : Deg[Joint] * (bRelax ? 1.f + 0.12f * (i / 3) : 1.f);
 			const FVector& RigAxis = CurlAxes[h].IsValidIndex(i) ? CurlAxes[h][i] : (bThumb ? ThumbAxis : Axis);
 			const FQuat Curl(RigAxis, FMath::DegreesToRadians(Angle));
 			const FQuat Target = Bones.GetRefPoseTransform(Index).GetRotation() * Curl;

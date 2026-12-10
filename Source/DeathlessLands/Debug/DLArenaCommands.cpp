@@ -48,6 +48,30 @@ namespace DLArena
 			}
 		}));
 
+	static FAutoConsoleCommandWithWorldAndArgs ArmorCmd(TEXT("DL.Arena.Armor"),
+		TEXT("DL.Arena.Armor [Seed=0] [Rarity=Rare|Common|Magic|Epic|Legendary|Clear]: roll and equip all 7 armour slots on every hero."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* InWorld)
+		{
+			UWorld* World = ServerWorld(InWorld);
+			if (!World) { return; }
+			const int32 Seed = Args.Num() > 0 ? FCString::Atoi(*Args[0]) : 0;
+			EDLRarity Rarity = EDLRarity::Rare;
+			bool bClear = false;
+			if (Args.Num() > 1)
+			{
+				const FString& R = Args[1];
+				if (R.Equals(TEXT("Clear"), ESearchCase::IgnoreCase)) { bClear = true; }
+				else if (R.Equals(TEXT("Common"), ESearchCase::IgnoreCase)) { Rarity = EDLRarity::Common; }
+				else if (R.Equals(TEXT("Magic"), ESearchCase::IgnoreCase)) { Rarity = EDLRarity::Magic; }
+				else if (R.Equals(TEXT("Epic"), ESearchCase::IgnoreCase)) { Rarity = EDLRarity::Epic; }
+				else if (R.Equals(TEXT("Legendary"), ESearchCase::IgnoreCase)) { Rarity = EDLRarity::Legendary; }
+			}
+			for (TActorIterator<ADLHeroCharacter> It(World); It; ++It)
+			{
+				It->DebugEquipArmor(Seed, Rarity, bClear);
+			}
+		}));
+
 	static FAutoConsoleCommandWithWorldAndArgs DummiesCmd(TEXT("DL.Arena.Dummies"),
 		TEXT("DL.Arena.Dummies [Count=5] [Rank=Normal] [Level=1]: spawn enemies in a ring 8 m around the first hero."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* InWorld)
@@ -283,6 +307,7 @@ namespace DLArenaSeq
 #include "Loot/DLWeaponModels.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Engine/TextureRenderTarget2D.h"
+#include "Components/PointLightComponent.h"
 #include "ImageUtils.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -391,6 +416,107 @@ namespace DLGripShots
 			Cap->RegisterComponent();
 			J->Cap = Cap;
 			UE_LOG(LogTemp, Log, TEXT("DLTEST GripShots start %s rows=%d"), *Args[0], J->Rows.Num());
+			FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([J](float) { return Tick(J); }));
+		}));
+}
+
+// rebuild armour checks: DL.Arena.GearShots [Seeds=4] dresses the first hero in each armour class (seed 0..N-1 picks
+// Cloth/Leather/Mail/Plate) and writes body front/side/back, head front/side and feet shots to Saved/GearShots.
+namespace DLGearShots
+{
+	struct FJob
+	{
+		TWeakObjectPtr<ADLHeroCharacter> Hero;
+		TWeakObjectPtr<USceneCaptureComponent2D> Cap;
+		TWeakObjectPtr<UPointLightComponent> Light;
+		TStrongObjectPtr<UTextureRenderTarget2D> RT;
+		FString Dir;
+		int32 Count = 4;
+		int32 Index = 0;
+		int32 Wait = 0;
+	};
+
+	static bool Shoot(FJob& J, const FString& File, const FVector& From, const FVector& At, float Fov)
+	{
+		USceneCaptureComponent2D* Cap = J.Cap.Get();
+		if (!Cap) { return false; }
+		Cap->FOVAngle = Fov;
+		Cap->SetWorldLocationAndRotation(From, (At - From).Rotation());
+		if (UPointLightComponent* L = J.Light.Get()) { L->SetWorldLocation(From + FVector(0, 0, 40)); }
+		Cap->CaptureScene();
+		TArray<uint8> Png;
+		FMemoryWriter Writer(Png);
+		if (!FImageUtils::ExportRenderTarget2DAsPNG(J.RT.Get(), Writer)) { return false; }
+		return FFileHelper::SaveArrayToFile(Png, *File);
+	}
+
+	static bool Tick(TSharedRef<FJob> J)
+	{
+		ADLHeroCharacter* H = J->Hero.Get();
+		if (!H || !J->Cap.IsValid()) { return false; }
+		if (J->Wait > 0) { --J->Wait; return true; }
+		if (J->Index > 0)
+		{
+			USkeletalMeshComponent* Body = H->GetMesh();
+			const FVector Fwd = H->GetActorForwardVector();
+			const FVector Right = H->GetActorRightVector();
+			const FVector Pelvis = Body->GetSocketLocation(TEXT("pelvis"));
+			const FVector Chest = Pelvis + FVector(0, 0, 10);
+			const FVector Head = Body->GetSocketLocation(TEXT("head")) + FVector(0, 0, 6);
+			const FVector Feet = (Body->GetSocketLocation(TEXT("foot_l")) + Body->GetSocketLocation(TEXT("foot_r"))) * 0.5f;
+			const FString B = J->Dir / FString::Printf(TEXT("seed%d"), J->Index - 1);
+			Shoot(*J, B + TEXT("_a_front.png"), Chest + Fwd * 260.f + FVector(0, 0, 10), Chest, 45.f);
+			Shoot(*J, B + TEXT("_b_side.png"), Chest + Right * 260.f + FVector(0, 0, 10), Chest, 45.f);
+			Shoot(*J, B + TEXT("_c_back.png"), Chest - Fwd * 260.f + FVector(0, 0, 10), Chest, 45.f);
+			Shoot(*J, B + TEXT("_d_head.png"), Head + Fwd * 70.f + Right * 20.f, Head, 40.f);
+			Shoot(*J, B + TEXT("_e_headside.png"), Head + Right * 70.f, Head, 40.f);
+			Shoot(*J, B + TEXT("_f_feet.png"), Feet + Fwd * 70.f + Right * 40.f + FVector(0, 0, 30), Feet + FVector(0, 0, 10), 45.f);
+		}
+		if (J->Index >= J->Count)
+		{
+			UE_LOG(LogTemp, Log, TEXT("DLTEST GearShots done %d -> %s"), J->Count, *J->Dir);
+			if (J->Cap.IsValid()) { J->Cap->DestroyComponent(); }
+			if (J->Light.IsValid()) { J->Light->DestroyComponent(); }
+			return false;
+		}
+		H->DebugEquipArmor(J->Index, EDLRarity::Rare, false);
+		++J->Index;
+		J->Wait = 30;
+		return true;
+	}
+
+	static FAutoConsoleCommandWithWorldAndArgs Cmd(TEXT("DL.Arena.GearShots"),
+		TEXT("DL.Arena.GearShots [Count=4]: dress the first hero in each armour class and screenshot body, head and feet."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* InWorld)
+		{
+			UWorld* World = DLArena::ServerWorld(InWorld);
+			ADLHeroCharacter* Hero = nullptr;
+			if (World) { for (TActorIterator<ADLHeroCharacter> It(World); It; ++It) { Hero = *It; break; } }
+			if (!Hero) { return; }
+			if (IConsoleVariable* Sync = IConsoleManager::Get().FindConsoleVariable(TEXT("dl.Gear.SyncLoad"))) { Sync->Set(1); }
+			TSharedRef<FJob> J = MakeShared<FJob>();
+			J->Hero = Hero;
+			J->Count = Args.Num() > 0 ? FMath::Clamp(FCString::Atoi(*Args[0]), 1, 32) : 4;
+			J->Dir = FPaths::ProjectSavedDir() / TEXT("GearShots");
+			UTextureRenderTarget2D* RT = NewObject<UTextureRenderTarget2D>();
+			RT->RenderTargetFormat = RTF_RGBA8;
+			RT->InitAutoFormat(512, 512);
+			J->RT.Reset(RT);
+			USceneCaptureComponent2D* Cap = NewObject<USceneCaptureComponent2D>(Hero);
+			Cap->TextureTarget = RT;
+			Cap->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+			Cap->bCaptureEveryFrame = false;
+			Cap->bCaptureOnMovement = false;
+			Cap->RegisterComponent();
+			J->Cap = Cap;
+			// A fill light at the camera: the arena sun is low and the body was mostly in its own shadow.
+			UPointLightComponent* Light = NewObject<UPointLightComponent>(Hero);
+			Light->SetIntensityUnits(ELightUnits::Candelas);
+			Light->SetIntensity(60.f);
+			Light->SetAttenuationRadius(1200.f);
+			Light->SetCastShadows(false);
+			Light->RegisterComponent();
+			J->Light = Light;
 			FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([J](float) { return Tick(J); }));
 		}));
 }

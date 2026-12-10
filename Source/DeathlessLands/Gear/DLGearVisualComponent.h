@@ -93,6 +93,7 @@ private:
 		TArray<FName> RigidSockets;
 		TSharedPtr<FStreamableHandle> Loading;
 		int32 Generation = 0;      // bumps on every change so a late async load cannot overwrite a newer piece
+		double LoadStart = 0.0;    // when the async load was asked for (stuck loads finish synchronously)
 		bool bBuilt = false;
 	};
 

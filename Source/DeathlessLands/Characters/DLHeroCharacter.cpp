@@ -2306,6 +2306,11 @@ void ADLHeroCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	UpdateWeaponDrawn();
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		FitHeldToFist(MainHandMesh, 1);
+		FitHeldToFist(OffHandMesh, 0);
+	}
 
 	if (!IsLocallyControlled() || IsDead())
 	{
@@ -3855,6 +3860,76 @@ void ADLHeroCharacter::DebugEquipWeapons(EDLWeaponType Main, EDLWeaponType Off)
 	{
 		EquipItem(DLLoot::RollItem(Stream, 1, EDLRarity::Common, EDLItemSlot::None, Off), Removed);
 	}
+}
+
+void ADLHeroCharacter::DebugEquipArmor(int32 Seed, EDLRarity Rarity, bool bClear)
+{
+	// Visual only: feeds the worn-gear component directly (the pack inventory is not used in the arena).
+	UDLGearVisualComponent* Gear = FindComponentByClass<UDLGearVisualComponent>();
+	if (!Gear)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("DLTEST Armor: hero has no gear visual component"));
+		return;
+	}
+	TArray<FDLGearPieceDesc> Pieces;
+	if (!bClear)
+	{
+		// Seed picks the armour class (0 Cloth, 1 Leather, 2 Mail, 3 Plate) and the look.
+		const EDLArmorClass Class = (EDLArmorClass)(FMath::Abs(Seed) % 4);
+		for (int32 i = 0; i < (int32)EDLGearSlot::Underwear; ++i)
+		{
+			FDLGearPieceDesc P;
+			P.Slot = (EDLGearSlot)i;
+			P.ArmorClass = Class;
+			P.Rarity = (EDLGearRarity)(uint8)Rarity;
+			P.LookSeed = Seed * 31 + i;
+			Pieces.Add(P);
+		}
+	}
+	Gear->SetPieces(Pieces);
+	UE_LOG(LogTemp, Log, TEXT("DLTEST Armor seed=%d pieces=%d"), Seed, Pieces.Num());
+}
+
+void ADLHeroCharacter::FitHeldToFist(UStaticMeshComponent* Comp, int32 Hand)
+{
+	USkeletalMeshComponent* Body = GetMesh();
+	if (!Comp || !Body || !Comp->GetStaticMesh() || !Comp->IsVisible())
+	{
+		return;
+	}
+	const FName HandBone = Hand == 1 ? FName(TEXT("hand_r")) : FName(TEXT("hand_l"));
+	if (Comp->GetAttachSocketName() != HandBone)
+	{
+		FistFitMesh[Hand].Reset();   // stowed on the hip or back: no fist to fit
+		return;
+	}
+	// A new model or a new placement: remember where ApplyHeld put it.
+	if (FistFitMesh[Hand].Get() != Comp->GetStaticMesh() || FistFitSocket[Hand] != Comp->GetAttachSocketName())
+	{
+		FistFitMesh[Hand] = Comp->GetStaticMesh();
+		FistFitSocket[Hand] = Comp->GetAttachSocketName();
+		FistFitBase[Hand] = Comp->GetRelativeLocation();
+	}
+	const TCHAR* S = Hand == 1 ? TEXT("r") : TEXT("l");
+	auto P = [Body, S](const TCHAR* F) { return Body->GetSocketLocation(FName(*FString::Printf(TEXT("%s_%s"), F, S))); };
+	// A closed fist: base knuckle and fingertip sit on opposite sides of the grip, so their middle is the hollow.
+	const FVector Hollow = (P(TEXT("index_01")) + P(TEXT("index_03")) + P(TEXT("middle_01")) + P(TEXT("middle_03"))
+		+ P(TEXT("ring_01")) + P(TEXT("ring_03"))) / 6.f;
+	const FTransform HandT = Body->GetSocketTransform(HandBone);
+	// The grip line: the weapon's long axis through its current grip point (where the base placement put it).
+	const FBox Box = Comp->GetStaticMesh()->GetBoundingBox();
+	const FVector Ext = Box.GetExtent();
+	const int32 Axis = Ext.X >= Ext.Y && Ext.X >= Ext.Z ? 0 : (Ext.Y >= Ext.Z ? 1 : 2);
+	FVector LocalAxis = FVector::ZeroVector; LocalAxis[Axis] = 1.f;
+	const FTransform BaseWorld = FTransform(Comp->GetRelativeRotation(), FistFitBase[Hand], Comp->GetRelativeScale3D()) * HandT;
+	const FVector Dir = BaseWorld.TransformVectorNoScale(LocalAxis).GetSafeNormal();
+	const FVector Origin = BaseWorld.GetLocation();
+	// Closest point of the grip line to the hollow; move only across the line, never along it.
+	const FVector OnLine = Origin + Dir * FVector::DotProduct(Hollow - Origin, Dir);
+	FVector Delta = Hollow - OnLine;
+	if (Delta.Size() > 12.f) { Delta = Delta.GetSafeNormal() * 12.f; }   // a bad pose must not throw the weapon away
+	const FVector LocalDelta = HandT.InverseTransformVector(Delta);
+	Comp->SetRelativeLocation(FistFitBase[Hand] + LocalDelta);
 }
 
 void ADLHeroCharacter::DebugPress(bool bHeavy, bool bDown)

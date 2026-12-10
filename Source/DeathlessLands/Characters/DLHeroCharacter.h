@@ -171,6 +171,8 @@ public:
 	void DebugShowWeapon(EDLWeaponType Type);
 	// Rebuild M1 arena: equips Main (and Off when not None) on the server, clearing the weapon slots first.
 	void DebugEquipWeapons(EDLWeaponType Main, EDLWeaponType Off);
+	// Rolls and equips all 7 armour slots (arena testing). Seed 0 = random.
+	void DebugEquipArmor(int32 Seed, EDLRarity Rarity, bool bClear);
 
 	// Rebuild M1 right mouse: block with a shield in the off hand, aim-zoom with a bow, charge otherwise.
 	UFUNCTION(Server, Reliable)
@@ -271,6 +273,11 @@ public:
 	// Test aids (arena grip screenshots).
 	void DebugRefreshWeaponVisuals() { UpdateWeaponVisuals(); }
 	UStaticMeshComponent* DebugHandMesh(bool bOff) const { return bOff ? OffHandMesh.Get() : MainHandMesh.Get(); }
+	// rebuild grips (10 Dec): slides each held weapon so its grip sits in the hollow of the posed fist.
+	void FitHeldToFist(UStaticMeshComponent* Comp, int32 Hand);
+	TWeakObjectPtr<UStaticMesh> FistFitMesh[2];
+	FVector FistFitBase[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	FName FistFitSocket[2];
 protected:
 	// Out of combat the weapons are stowed: small ones at the hips, two-handers and shields on the back (cosmetic, every client).
 	bool StowWeapon(UStaticMeshComponent* Comp, const struct FDLItem& Item, bool bOffHand);
