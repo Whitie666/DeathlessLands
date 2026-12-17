@@ -1,0 +1,148 @@
+--- a/Source/DeathlessLands/Game/DLGameMode.cpp
++++ b/Source/DeathlessLands/Game/DLGameMode.cpp
+@@ -1,4 +1,5 @@
+ #include "Game/DLGameMode.h"
++#include "Game/DLLeaderboard.h"
+ #include "Characters/DLHeroCharacter.h"
+ #include "Creator/DLHeroSave.h"
+ #include "Creator/DLCreatorController.h"
+@@ -62,6 +63,7 @@
+ ADLGameMode::ADLGameMode()
+ {
+ 	DefaultPawnClass = ADLHeroCharacter::StaticClass();
++	GameStateClass = ADLLeaderboardState::StaticClass();
+ 	PlayerStateClass = ADLLootPlayerState::StaticClass(); // inventory survives respawn (Loot/ port)
+ }
+ 
+--- a/Source/DeathlessLands/Save/DLHeroProgressSubsystem.cpp
++++ b/Source/DeathlessLands/Save/DLHeroProgressSubsystem.cpp
+@@ -1,4 +1,5 @@
+ #include "Save/DLHeroProgressSubsystem.h"
++#include "Game/DLLeaderboard.h"
+ 
+ #include "Save/DLHeroSaveSettings.h"
+ #include "Creator/DLCreatorController.h"
+@@ -462,6 +463,13 @@
+ 	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+ 	if (E.LastSnapshotAt > 0.0 && Now > E.LastSnapshotAt) { R->PlaySeconds += Now - E.LastSnapshotAt; }
+ 	E.LastSnapshotAt = Now;
++	if (!E.bBlocked && !E.bDeathPending && PC && GetWorld())
++	{
++		if (auto* Board = GetWorld()->GetGameState<ADLLeaderboardState>())
++		{
++			Board->RecordHero(*R, E.File, PC, Pawn, false);
++		}
++	}
+ }
+ 
+ bool UDLHeroProgressSubsystem::Write(FDLHeroSaveEntry& E, const TCHAR* Why)
+@@ -470,6 +478,10 @@
+ 	E.Record->SavedUtc = FDateTime::UtcNow();
+ 	++E.Record->SaveCount;
+ 	const bool bOk = WriteRecord(E.Record, E.File);
++	if (bOk && GetWorld())
++	{
++		if (auto* Board = GetWorld()->GetGameState<ADLLeaderboardState>()) { Board->FlushStandings(); }
++	}
+ 	E.LastWriteAt = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+ 	E.LastLevelWritten = LevelOf(E.Record);
+ 	UE_LOG(LogDLHeroSave, Log, TEXT("[DLHeroSave] %s %s (%s) %s"), bOk ? TEXT("wrote") : TEXT("FAILED"), *E.File.Left(24), Why, *DLHeroSaveRules::Digest(*E.Record));
+@@ -563,6 +575,14 @@
+ 	if (!E->bBlocked)
+ 	{
+ 		if (E->bApplied) { Snapshot(*E, true); }   // bag and level are still there (the grave comes after)
++		if (E->bApplied && GetWorld())
++		{
++			if (auto* Board = GetWorld()->GetGameState<ADLLeaderboardState>())
++			{
++				Board->RecordHero(*E->Record, E->File, E->PC.Get(), E->LastPawn.Get(), true);
++				Board->FlushStandings();
++			}
++		}
+ 		if (S->bKeepDeathArchive && E->bApplied && WriteRecord(E->Record, E->File + TEXT("_death")) && E->Record->HeroName!=E->Record->PlayerKey)
+ 		{
+ 			RememberHero(E->Record->HeroName,true);
+--- a/Source/DeathlessLands/UI/Shell/DLGameMenuWindow.cpp
++++ b/Source/DeathlessLands/UI/Shell/DLGameMenuWindow.cpp
+@@ -48,6 +48,16 @@
+ 
+ 	return SNew(SVerticalBox)
+ 		+ SVerticalBox::Slot().AutoHeight()[ MenuButton(LOCTEXT("Resume", "RESUME"), [WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseWindow(); } }) ]
++		+ SVerticalBox::Slot().AutoHeight()[ MenuButton(LOCTEXT("Leaderboard", "LEADERBOARD"), [WeakThis]()
++			{
++				if (WeakThis.IsValid())
++				{
++					if (UDLUISubsystem* UI = UDLUISubsystem::Get(WeakThis->GetOwningPlayer()))
++					{
++						UI->OpenWindow(TEXT("Leaderboard"));
++					}
++				}
++			}) ]
+ 		+ SVerticalBox::Slot().AutoHeight()[ MenuButton(LOCTEXT("Settings", "SETTINGS"), [WeakThis]()
+ 			{
+ 				if (WeakThis.IsValid())
+--- a/Source/DeathlessLands/UI/Shell/DLUISubsystem.cpp
++++ b/Source/DeathlessLands/UI/Shell/DLUISubsystem.cpp
+@@ -11,6 +11,7 @@
+ #include "UI/Windows/DLSkillsWindow.h"
+ #include "Gems/DLGemWindow.h"   // gems pack
+ #include "UI/Windows/DLJournalWindow.h"
++#include "UI/Windows/DLLeaderboardWindow.h"
+ #include "UI/Windows/DLMapWindow.h"
+ #include "UI/Settings/DLKeybinds.h"
+ #include "Menu/DLMenuController.h"
+@@ -107,14 +108,16 @@
+ 				UDLWindowBase* Active=Cast<UDLWindowBase>(Top(EDLUILayer::Game));
+ 				const bool bBack=Key==EKeys::Escape || Key==EKeys::Gamepad_FaceButton_Right || Key==EKeys::Gamepad_Special_Right;
+ 				if (Active && Active->IsActivated() && !Top(EDLUILayer::Menu) && !Top(EDLUILayer::Modal) &&
+-					(Active->IsA<UDLCharacterWindow>() || Active->IsA<UDLJournalWindow>() || Active->IsA<UDLMapWindow>()))
++					(Active->IsA<UDLCharacterWindow>() || Active->IsA<UDLJournalWindow>() || Active->IsA<UDLMapWindow>()
++						|| Active->IsA<UDLLeaderboardWindow>()))
+ 				{
+ 					const auto* Survival=UDLSurvivalClientSubsystem::Get(Owner->GetLocalPlayer());
+ 					if (Survival && Survival->IsFallenWindowOpen()) { return false; }
+ 					if (bBack || (Active->IsA<UDLCharacterWindow>() && (UDLKeybinds::GetKeys(TEXT("UI.Inventory")).Contains(Key)
+ 						|| UDLKeybinds::GetKeys(TEXT("UI.Character")).Contains(Key))) ||
+ 						(Active->IsA<UDLMapWindow>() && UDLKeybinds::GetKeys(TEXT("UI.Map")).Contains(Key)) ||
+-						(Active->IsA<UDLJournalWindow>() && UDLKeybinds::GetKeys(TEXT("UI.Journal")).Contains(Key)))
++						(Active->IsA<UDLJournalWindow>() && UDLKeybinds::GetKeys(TEXT("UI.Journal")).Contains(Key)) ||
++						(Active->IsA<UDLLeaderboardWindow>() && (Key==EKeys::X || UDLKeybinds::GetKeys(TEXT("UI.Leaderboard")).Contains(Key))))
+ 					{
+ 						FSlateApplication::Get().CancelDragDrop();
+ 						FSlateApplication::Get().ReleaseAllPointerCapture();
+@@ -176,6 +179,7 @@
+ 	RegisterWindow(TEXT("Character"), UDLCharacterWindow::StaticClass(), EDLUILayer::Game, TEXT("UI.Character"));
+ 	RegisterWindow(TEXT("Skills"), UDLSkillsWindow::StaticClass(), EDLUILayer::Game, TEXT("UI.Skills"));
+ 	RegisterWindow(TEXT("Gems"), UDLGemWindow::StaticClass(), EDLUILayer::Game, TEXT("UI.Gems"));   // gems pack
++	RegisterWindow(TEXT("Leaderboard"), UDLLeaderboardWindow::StaticClass(), EDLUILayer::Game, TEXT("UI.Leaderboard"));
+ 	RegisterWindow(TEXT("Journal"), UDLJournalWindow::StaticClass(), EDLUILayer::Game, TEXT("UI.Journal"));
+ 	RegisterWindow(TEXT("Map"), UDLMapWindow::StaticClass(), EDLUILayer::Game, TEXT("UI.Map"));
+ 	if (IConsoleVariable* Style = IConsoleManager::Get().FindConsoleVariable(TEXT("dl.UI.Style")))
+@@ -366,6 +370,17 @@
+ 	{
+ 		UE_LOG(LogDLUI, Warning, TEXT("dl.UI: no window '%s' (or no UI root in this map)."), *Name.ToString());
+ 		return nullptr;
++	}
++	// Both the pause-menu button and the remappable key must reveal the
++	// game layer. Never push a hidden board underneath another menu.
++	if (Name == TEXT("Leaderboard"))
++	{
++		auto* Menu = Root->GetLayer(EDLUILayer::Menu);
++		if (auto* Active = Menu ? Menu->GetActiveWidget() : nullptr)
++		{
++			if (!Active->IsA<UDLGameMenuWindow>()) { return nullptr; }
++			Active->DeactivateWidget();
++		}
+ 	}
+ 	// Inventory and Character are aliases. Only one instance may occupy the
+ 	// top of the stack, even on the first frame after travelling.
+--- a/Source/DeathlessLands/UI/Settings/DLKeybinds.cpp
++++ b/Source/DeathlessLands/UI/Settings/DLKeybinds.cpp
+@@ -110,6 +110,7 @@
+ 		T.Add(Row(TEXT("UI.Party"), LOCTEXT("Party", "Party"), C::Windows, K(EKeys::O), None, None));
+ 		T.Add(Row(TEXT("UI.Stable"), LOCTEXT("Stable", "Stable (mounts and pets)"), C::Windows, K(EKeys::F9), None, None));
+ 		T.Add(Row(TEXT("UI.DPSMeter"), LOCTEXT("DPS", "DPS meter"), C::Windows, K(EKeys::U), None, None));
++		T.Add(Row(TEXT("UI.Leaderboard"), LOCTEXT("Leaderboard", "Leaderboards"), C::Windows, K(EKeys::Y), None, None));
+ 		T.Add(Row(TEXT("UI.Gems"), LOCTEXT("Gems", "Support gems"), C::Windows, K(EKeys::F6), None, None));   // gems pack
+ 
+ 		// Interface.
